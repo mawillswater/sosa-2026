@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>订阅应用现状报告 2026 · 中文版</title>
+<style>
+  :root{
+    --paper:#FBFAF7; --surface:#FFFFFF; --ink:#1C1B1A; --muted:#75716A;
+    --line:#E7E3DC; --accent:#E8472C; --navy:#2E4763; --amber:#D9982F;
+    --green:#3F8F5B; --c1:#E8472C; --c2:#2E4763; --c3:#D9982F; --c4:#6E9B86; --c5:#B7AEA3;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--paper);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Inter,sans-serif;
+    line-height:1.65;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+  /* ---- source bar ---- */
+  .srcbar{background:#1C1B1A;color:#EDEAE3;font-size:13px;line-height:1.55;padding:12px 28px;text-align:center}
+  .srcbar strong{color:var(--amber)}
+  .srcbar a{color:#F08A6E;text-decoration:underline;text-underline-offset:2px}
+  /* ---- top nav ---- */
+  .topnav{position:sticky;top:0;z-index:50;background:rgba(251,250,247,.92);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .topnav .wrap{display:flex;align-items:center;gap:18px;height:54px;overflow-x:auto}
+  .topnav b{font-size:13px;letter-spacing:.04em;white-space:nowrap;color:var(--accent)}
+  .topnav a{font-size:12.5px;color:var(--muted);text-decoration:none;white-space:nowrap}
+  .topnav a:hover{color:var(--ink)}
+  /* ---- cover ---- */
+  .cover{padding:90px 0 70px;border-bottom:1px solid var(--line)}
+  .cover .yr{font-size:15px;letter-spacing:.42em;color:var(--accent);font-weight:700}
+  .cover h1{font-size:clamp(44px,8vw,92px);line-height:1.02;font-weight:800;
+    letter-spacing:-.02em;margin:18px 0 10px}
+  .cover h1 span{color:var(--accent)}
+  .cover .en{font-size:15px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+  .cover .lede{font-size:18px;max-width:680px;margin:26px 0 0;color:#3a3733}
+  .coverstats{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:48px;
+    background:var(--line);border:1px solid var(--line)}
+  .coverstats div{background:var(--paper);padding:22px 18px}
+  .coverstats .n{font-size:32px;font-weight:800;letter-spacing:-.02em}
+  .coverstats .k{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .src{margin-top:34px;font-size:12.5px;color:var(--muted)}
+  /* ---- generic block ---- */
+  .block{padding:60px 0;border-bottom:1px solid var(--line)}
+  .kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h2.sec{font-size:clamp(26px,4vw,38px);font-weight:800;letter-spacing:-.015em;margin:10px 0 4px}
+  .sec-en{font-size:13px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+  .lead{font-size:16.5px;max-width:760px;margin:20px 0 0;color:#3a3733}
+  /* chapter divider */
+  .chapdiv{padding:76px 0 64px;border-bottom:1px solid var(--line);position:relative}
+  .chapdiv .cn{font-size:clamp(60px,14vw,150px);font-weight:800;color:var(--accent);
+    line-height:.9;letter-spacing:-.04em}
+  .chapdiv h2{font-size:clamp(28px,5vw,46px);font-weight:800;margin-top:8px;letter-spacing:-.02em}
+  .chapdiv .en{font-size:13px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-top:8px}
+  .chapdiv p{max-width:740px;margin-top:18px;font-size:15.5px;color:#3a3733}
+  /* chart card */
+  .chart{padding:34px 0;border-top:1px solid var(--line)}
+  .chart:first-of-type{border-top:none}
+  .chart .ct{font-size:20px;font-weight:750;letter-spacing:-.01em}
+  .chart .cte{font-size:12px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;margin-top:3px}
+  .chart .cq{font-size:14px;color:var(--navy);margin-top:8px;font-style:italic}
+  .viz{margin:22px 0 18px}
+  /* bars */
+  .brow{display:grid;grid-template-columns:148px 1fr;gap:14px;align-items:center;margin:7px 0}
+  .blab{font-size:13px;text-align:right;color:#3a3733}
+  .btrack{position:relative;background:#F0EDE6;border-radius:3px;height:26px;overflow:hidden}
+  .bfill{height:100%;border-radius:3px;display:flex;align-items:center;
+    transition:width .9s cubic-bezier(.2,.7,.2,1)}
+  .bval{font-size:12.5px;font-weight:700;padding:0 8px;white-space:nowrap}
+  .bval.out{color:var(--ink)}
+  /* grouped */
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin:4px 0 14px}
+  .legend span{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .legend i{width:11px;height:11px;border-radius:2px;display:inline-block}
+  .grow{margin:12px 0}
+  .grow .gl{font-size:13px;color:#3a3733;margin-bottom:5px;font-weight:600}
+  .gbar{display:flex;align-items:center;gap:8px;margin:4px 0}
+  .gtrack{flex:1;background:#F0EDE6;border-radius:3px;height:18px;overflow:hidden}
+  .gfill{height:100%;border-radius:3px;transition:width .9s cubic-bezier(.2,.7,.2,1)}
+  .gv{font-size:11.5px;font-weight:700;width:62px;flex:none}
+  /* stacked */
+  .srow{margin:11px 0}
+  .sl{font-size:13px;color:#3a3733;margin-bottom:4px;font-weight:600}
+  .sbar{display:flex;height:30px;border-radius:4px;overflow:hidden;background:#F0EDE6}
+  .sseg{display:flex;align-items:center;justify-content:center;font-size:11px;
+    font-weight:700;color:#fff;min-width:0;transition:width .9s cubic-bezier(.2,.7,.2,1);overflow:hidden}
+  /* box plot */
+  .boxrow{display:grid;grid-template-columns:148px 1fr;gap:14px;align-items:center;margin:12px 0}
+  .boxtrack{position:relative;height:34px}
+  .boxaxis{position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line)}
+  .whisk{position:absolute;top:50%;height:1px;background:var(--navy)}
+  .box{position:absolute;top:50%;transform:translateY(-50%);height:20px;
+    background:rgba(46,71,99,.16);border:1.5px solid var(--navy);border-radius:3px}
+  .med{position:absolute;top:50%;transform:translateY(-50%);width:3px;height:24px;background:var(--accent)}
+  .cap{position:absolute;top:50%;transform:translateY(-50%);width:2px;height:12px;background:var(--navy)}
+  /* takeaway + lists */
+  .take{background:#FCEFE9;border-left:4px solid var(--accent);padding:14px 18px;
+    margin:18px 0;font-size:14.5px;border-radius:0 6px 6px 0}
+  .take b{color:var(--accent)}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:14px}
+  .cols h4{font-size:12.5px;letter-spacing:.04em;color:var(--muted);text-transform:uppercase;margin-bottom:7px}
+  .cols ul{list-style:none}
+  .cols li{font-size:13.5px;padding:5px 0 5px 16px;position:relative;color:#3a3733;border-bottom:1px dotted var(--line)}
+  .cols li:before{content:"";position:absolute;left:0;top:13px;width:6px;height:6px;
+    background:var(--accent);border-radius:50%}
+  .cols li:last-child{border-bottom:none}
+  /* voice card */
+  .voice{background:var(--navy);color:#EFEDE8;padding:24px 26px;border-radius:8px;margin:24px 0}
+  .voice .vq{font-size:15.5px;line-height:1.7}
+  .voice .va{margin-top:14px;font-size:12.5px;color:#A9B6C4}
+  .voice .va b{color:#fff;font-weight:700}
+  .voice .vt{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);margin-bottom:10px}
+  /* keytake panel */
+  .ktp{background:#1C1B1A;color:#EDEAE3;padding:32px 30px;border-radius:10px;margin-top:30px}
+  .ktp .kth{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);font-weight:700}
+  .ktp h3{font-size:22px;font-weight:800;margin:6px 0 14px}
+  .ktp ul{list-style:none;margin:10px 0}
+  .ktp li{font-size:13.8px;padding:8px 0 8px 20px;position:relative;border-bottom:1px solid #333;color:#cfcbc3}
+  .ktp li:before{content:"›";position:absolute;left:0;color:var(--accent);font-weight:800;font-size:16px}
+  .ktp li b{color:#fff}
+  .ktp .ksum{font-size:14px;color:#b4afa6;margin-top:14px;line-height:1.7}
+  /* methodology grid */
+  .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);
+    border:1px solid var(--line);margin-top:8px}
+  .mgrid>div{background:var(--paper);padding:18px 20px}
+  .mgrid h4{font-size:14px;font-weight:750;margin-bottom:6px}
+  .mgrid p{font-size:13px;color:#3a3733}
+  .mgrid .tag{display:inline-block;font-size:11px;background:var(--accent);color:#fff;
+    padding:1px 8px;border-radius:10px;margin-right:6px}
+  /* key insight cards */
+  .kig{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--line);
+    border:1px solid var(--line);margin-top:8px}
+  .kig>div{background:var(--surface);padding:24px 22px}
+  .kig .kn{font-size:42px;font-weight:800;color:var(--accent);letter-spacing:-.03em;line-height:1}
+  .kig .kt{font-size:15px;font-weight:750;margin:8px 0 5px}
+  .kig .kd{font-size:13px;color:#3a3733}
+  .note{font-size:12.5px;color:var(--muted);margin-top:10px}
+  footer{padding:50px 0 70px}
+  footer .dis{font-size:12px;color:var(--muted);max-width:760px}
+  footer .big{font-size:22px;font-weight:800;margin-bottom:12px}
+  @media(max-width:760px){
+    .coverstats,.kig{grid-template-columns:1fr 1fr}
+    .cols,.mgrid{grid-template-columns:1fr}
+    .brow,.boxrow{grid-template-columns:96px 1fr;gap:9px}
+    .blab{font-size:11.5px}
+    .wrap{padding:0 18px}
+  }
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<div class="srcbar">
+  <strong>来源声明 ·</strong> 本页为 RevenueCat《State of Subscription Apps 2026》报告的<strong>非官方中文翻译整理稿</strong>，仅供学习与研究使用，非商业用途。报告的全部文字、数据与图表版权归 <strong>RevenueCat</strong> 所有；本页图表为依据原报告公开基准数据的可视化重绘。原始报告：<a href="https://www.revenuecat.com" target="_blank" rel="noopener">revenuecat.com</a>
+</div>
+
+<nav class="topnav"><div class="wrap">
+  <b>SOSA 2026 · 中文版</b>
+  <a href="#m">方法论</a><a href="#key">关键洞察</a><a href="#c1">市场格局</a>
+  <a href="#c2">营收经济学</a><a href="#c3">漏斗表现</a><a href="#c4">定价组合</a>
+  <a href="#c5">付费墙</a><a href="#c6">留存账单</a><a href="#c7">重新激活</a>
+  <a href="#c8">细分对比</a><a href="#c9">品类拆解</a>
+</div></nav>
+
+<header class="cover"><div class="wrap">
+  <div class="yr">2026</div>
+  <h1>订阅应用<br><span>现状报告</span></h1>
+  <div class="en">State of Subscription Apps</div>
+  <p class="lede">基于全球最大的应用内订阅数据集打造的订阅应用表现权威基准报告。本文为完整中文版，尽可能复现原报告的文字与图表数据。</p>
+  <div class="coverstats">
+    <div><div class="n">115,000+</div><div class="k">纳入分析的应用数量</div></div>
+    <div><div class="n">$160 亿</div><div class="k">覆盖的订阅营收</div></div>
+    <div><div class="n">10 亿+</div><div class="k">分析的交易笔数</div></div>
+    <div><div class="n">340 页</div><div class="k">原报告篇幅</div></div>
+  </div>
+  <p class="src">数据与发布方：RevenueCat ｜ 版本：SOSA 2026 v2.3 ｜ 度量时间窗口：2025 年<br>
+  本中文版由原始 PDF 翻译整理而成，用于学习研究；图表为依据原报告基准数据重绘的可视化。</p>
+</div></header>
+
+<!-- 创始人信 -->
+<section class="block"><div class="wrap">
+  <div class="kicker">Founder's Letter</div>
+  <h2 class="sec">创始人的话</h2>
+  <p class="lead">三年前，每月大约有 2,000 个新订阅应用上线；今天，这个数字接近 15,000。</p>
+  <div style="max-width:760px;margin-top:16px;font-size:15px;color:#3a3733">
+  <p style="margin-bottom:12px">AI 移除了困扰应用行业十年之久的供给约束。如今我们不得不消化这股应用洪流——而消费需求很可能跟不上。短期内，它会表现为更激烈的竞争、更高的获客成本（CAC）和更高的流失率。</p>
+  <p style="margin-bottom:12px">但一线希望在于：我认为这只是一次冲击。新应用正以前所未见的能力被发明出来；试用软件的成本极低，让许多过去在经济上不可行的小众场景也能被做成产品。这道「软件大餐」本身会催生更多需求——消费者会在应用商店里找到更多解决方案。如果 AI 真的带来一个前所未有的生产力与消费者盈余时代，那么其中一部分盈余必然会花在应用商店里。至少我们这样希望。</p>
+  <p style="margin-bottom:12px">我们基于超过 115,000 个应用、160 亿美元营收和超过 10 亿笔交易构建了 SOSA 2026，并按品类、平台、试用时长、付费墙策略、AI 与非 AI 等维度进行了切分。维度很多，我们知道。</p>
+  <p>订阅应用市场比以往任何时候都更大、更快、也更不留情面。但只要你愿意观察，规律就在那里。研究数据、学会工具的运营者，将是最终胜出的人。希望这份报告能帮你成为其中之一。</p>
+  </div>
+</div></section>
+
+<!-- 方法论 -->
+<section class="block" id="m"><div class="wrap">
+  <div class="kicker">Methodology</div>
+  <h2 class="sec">方法论</h2>
+  <p class="lead">报告数据来自使用 RevenueCat 平台的大量订阅应用，覆盖 iOS、Android 与 Web 生态。所有数据均经匿名化与聚合处理，任何单个应用的表现都不可被识别。</p>
+  <div class="mgrid">
+    <div><h4>数据集范围</h4><p>纳入有活跃订阅营收、达到最低安装量/营收门槛（确保统计意义）、并已接入 RevenueCat 管理应用内订阅的应用。规模从独立开发者到中型组织、大型发行商不等。</p></div>
+    <div><h4>时间窗口</h4><p>报告指标的目标时间窗口为 2025 年；部分计算会用到更早数据（例如无法用 2024 年购买的年订阅来计算第三次续订率）。</p></div>
+    <div><h4>分位数映射（箱线图）</h4><p>下须 = P10（最差 10%）；箱体下沿 = P25（Q1）；箱内标记 = P50（中位数）；箱体上沿 = P75（Q3）；上须 = P90（最佳表现）。P10–P90 之外的点为异常值。</p></div>
+    <div><h4>非 RevenueCat 数据</h4><p>「市场格局」章节中有两张图表的数据由 Appfigures 提供，并在相应位置标注。其余指标均来自 RevenueCat 聚合订阅数据。</p></div>
+    <div><h4>核心指标定义</h4><p><span class="tag">RLTV</span>每位付费用户的已实现生命周期价值；<span class="tag">RPI</span>每次安装带来的营收 = 总营收 ÷ 安装数；<span class="tag">退款率</span>首个计费周期内被退款的付费订阅占比；<span class="tag">MTR</span>30 天滚动营收。</p></div>
+    <div><h4>细分维度</h4><p>接入方式（免费增值 / 硬付费墙）、开发框架（原生 / Flutter / React Native / 其他）、价位（低于均价 / 均价 / 高于均价）、开发团队总部、用户所在地区、AI 与非 AI 应用。</p></div>
+  </div>
+  <p class="note">地区定义：北美 / 西欧 / 亚太（APAC）/ 印度及东南亚（IN/SEA）/ 拉美（LATAM）/ 中东与非洲（MEA）/ 其他地区（ROW）。</p>
+</div></section>
+
+<!-- 关键洞察 -->
+<section class="block" id="key"><div class="wrap">
+  <div class="kicker">Key Insights</div>
+  <h2 class="sec">六大关键洞察</h2>
+  <p class="lead">报告开篇提炼出的六个不可忽视的数字——它们定义了 2026 年订阅应用市场的基本面。</p>
+  <div class="kig">
+    <div><div class="kn">80%+</div><div class="kt">订阅鸿沟正在加速</div><div class="kd">表现最好的 25% 应用同比增长 80%，而最差的 25% 萎缩了 33%。订阅营收是一个「赢家拿更多」的市场。</div></div>
+    <div><div class="kn">5×</div><div class="kt">硬付费墙转化碾压免费增值</div><div class="kd">先收费的应用转化率是免费增值的 5 倍（10.7% vs 2.1%）。但长期看优势消失：一年后两种模式的留存几乎一致。</div></div>
+    <div><div class="kn">55%</div><div class="kt">赢得用户的窗口正在关闭</div><div class="kd">所有 3 天试用取消中，55% 发生在第 0 天。订阅之争在第一次会话中就被决定，开发者必须立刻交付「啊哈时刻」。</div></div>
+    <div><div class="kn">31%</div><div class="kt">Google Play 的十亿美元漏洞</div><div class="kd">Google Play 上近三分之一的订阅取消是非自愿的计费失败——是 App Store（14%）的两倍多。对安卓开发者，修好计费就是新的增长杠杆。</div></div>
+    <div><div class="kn">41%</div><div class="kt">AI 好卖，但留不住</div><div class="kd">AI 应用每位付费用户多产生 41% 营收，但流失速度快 30%。AI 热度能驱动初次销售，却尚未创造长期留存所需的持久价值。</div></div>
+    <div><div class="kn">70%</div><div class="kt">数据相反，应用却在缩短试用</div><div class="kd">17 天以上的试用比短试用转化好 70%（42.5% vs 25.5%），但应用仍不断转向 3 天试用——近一半应用如今使用 4 天及以下的试用。</div></div>
+  </div>
+  <div class="ktp" style="margin-top:30px">
+    <div class="kth">Minisode · Jacob 与 David 读完全部 339 页</div>
+    <h3>RevenueCat 创始团队的五点总结</h3>
+    <ul>
+      <li><b>应用经济是一台分拣机。</b>头部 10% 应用增长 306%，中位数仅 5.3%，且差距随 AI 抬高天花板而持续扩大。</li>
+      <li><b>硬付费墙转化碾压免费增值，但情境很重要。</b>转化高 5 倍、一年留存几乎相同；当免费用户能带来口碑、网络效应或长期品牌规模时，免费增值仍是对的选择。</li>
+      <li><b>第 0 天是转化用户的最佳时机。</b>首次会话决定用户是否付费、是否留下；多数试用取消发生在第 0 天。</li>
+      <li><b>AI 应用能卖，但留不住。</b>每位用户多赚 41%，但流失快 30%。早早解决留存问题的应用将主宰品类。</li>
+      <li><b>App Store 正在经历供给冲击。</b>每月新订阅应用数自 2022 年以来增长 7 倍，分发（而非功能）成为成功的首要门槛。</li>
+    </ul>
+  </div>
+</div></section>
+
+<main id="report"></main>
+
+<footer><div class="wrap">
+  <div class="big">免责声明</div>
+  <p class="dis">RevenueCat《订阅应用现状报告 2026》仅供参考，不构成财务、投资或商业建议。报告内容基于被认为可靠的数据与信息，但 RevenueCat 不保证其准确性、完整性或时效性，亦不对任何人依赖此类信息或观点而导致的任何直接、间接或后果性损失承担责任。报告中所有观点可能随时变更，恕不另行通知。</p>
+  <p class="dis" style="margin-top:14px">本中文版为原英文报告（RevenueCat, State of Subscription Apps 2026, v2.3）的翻译整理稿，图表依据原报告公开的基准数据重绘，仅用于学习与内部研究。原始报告：www.revenuecat.com</p>
+</div></footer>
+
+<script>
+/* ============ 数据 ============ */
+const CHAPTERS = [
+{
+ id:'c1',num:'01',t:'市场格局',te:'State of the Market',
+ intro:'订阅市场在扩张，但结果极不均衡。中位数应用的月度经常性收入（MRR）同比增长 5.3%，但头部十分位增长超过 306%，而底部十分位大幅萎缩。营收依然牢牢锚定在老应用手中。',
+ sec:[
+  {ty:'box',t:'按开发团队总部划分的 MRR 同比增长率中位数',te:'Median YoY MRR growth rate, by developer HQ',
+   q:'订阅应用在哪里增长最快？',
+   d:{unit:'%',items:[
+     {l:'整体分布',p10:-60,p25:-33,p50:5.3,p75:80,p90:306},
+   ]},
+   tk:'一半应用的 MRR 同比增长至少 5.3%，但分化极大：头部 10% 增长 306% 以上，底部 10% 大幅萎缩。',
+   bm:['增长 5%–17% 让你处于中游','萎缩超过 33% 落入最差四分位','增长 80% 以上意味着你跑赢了 75% 的应用'],
+   so:['MEA 是唯一中位数为负增长的地区（−9.7%）','拉美中位数增长最高（17.2%）','多个地区出现 300% 以上的极端右尾异常值（IN/SEA、拉美、MEA、ROW 及整体）']},
+
+  {kind:'voice',a:'Nathan Hudson',r:'Perceptycs 创始人兼 CEO',tag:'专家评论 · 2026 年的增长团队',
+   q:'「AI 驱动定价、AI 付费墙设计、AI 广告素材、AI 网页漏斗、AI 关键词优化——过去 12 个月，移动增长的几乎每个环节都被加上了 AI 前缀。增长团队应当：更快地拥抱变化；识别炒作（不是每个闪亮的 AI 方案都是赢家）；但也别急着退休——当所有人都拥有同样的工具时，战略判断、品味和提出更深问题的能力依然是优势所在。」'},
+
+  {ty:'bars',t:'按开发团队总部划分的第 1 年每付费用户 RLTV',te:'RLTV per payer after Year 1, by developer HQ',
+   q:'每位付费用户每年能创造多少价值？',
+   d:{unit:'$',items:[
+     {l:'北美',v:32},{l:'西欧',v:25},{l:'全球中位数',v:23,c:'var(--navy)'},{l:'IN/SEA',v:14}]},
+   tk:'北美应用每位付费用户的年化已实现价值（$32）比全球中位数（$23）高约 40%，而 IN/SEA 应用最低，仅 $14。',
+   bm:['$23 是全球中位数','$44 以上进入全球头部四分位','在许多地区，低于 $10 落入最差四分位'],
+   so:['北美中位数（$32）是 IN/SEA（$14）的 2.3 倍','西欧是第二高的中位数（$25）','IN/SEA 的中间区间相对紧凑，付费用户价值方差较小']},
+
+  {ty:'bars',t:'按开发团队总部划分的付费转化率（D35）',te:'Conversion rate to payer, by developer HQ',
+   q:'各地区下载到付费的 D35 转化率如何？',
+   d:{unit:'%',items:[
+     {l:'北美',v:2.6},{l:'西欧',v:2.0},{l:'拉美',v:1.5},{l:'IN/SEA',v:1.4}]},
+   tk:'北美以 2.6% 的中位数领跑 D35 转化，几乎是 IN/SEA（1.4%）的 2 倍。',
+   bm:['北美中位数 2.6%，头部四分位高于 5.6%','西欧中位数 2.0%，高于北美以外所有地区','IN/SEA 中位数 1.4%，是所有地区中最低'],
+   so:['北美头部表现者在 P90 达到 10.4%','拉美（1.5%）偏低端，更接近 IN/SEA','转化率的地区差距比其他营收指标更窄']},
+
+  {ty:'groups',t:'每月新上线的订阅应用数量（2022.2–2026.2）',te:'New subscription apps launched per month',
+   q:'新订阅应用上线的 iOS 与 Android 之比是怎样的，又如何变化？',
+   d:{unit:'',series:['总数（个/月）'],items:[
+     {l:'2022 年 1 月',v:[2000]},{l:'2026 年 1 月',v:[14700]}]},
+   tk:'每月订阅应用上线量自 2022 年 1 月以来增长了 7 倍，但这几乎完全是 iOS 的故事。Android 增速约为其一半，且差距在拉大。（数据来源：Appfigures）',
+   bm:['2022 年 1 月约 2,000 个/月；2026 年 1 月超过 14,700 个/月','iOS 现占新订阅应用上线量约 77%，高于 2023 年的约 67%','Android 绝对上线量从约 700 增至约 3,300 个/月，但被 iOS 远远甩开'],
+   so:['最陡峭的 iOS 加速始于 2025 年初，与 AI 辅助开发工具的兴起吻合——这些工具似乎默认「App Store 优先」','Android 的新上线份额自 2023 年中以来持续下降，尽管绝对量仍在增长']},
+
+  {ty:'bars',t:'按上线年份分组的月营收（2026 年 1 月，全部商店）',te:'Monthly revenue by app launch cohort',
+   q:'老应用是否主导着市场？',
+   d:{unit:'%',items:[
+     {l:'2020 年前上线',v:69},{l:'2020–2024 上线',v:28,c:'var(--navy)'},{l:'2025 年后上线',v:3,c:'var(--amber)'}]},
+   tk:'订阅经济运转在成熟应用之上：2020 年前上线的应用贡献了全部订阅营收的 69%；2025 年及以后（即「氛围编程时代」）上线的应用仅占 3%。（数据来源：Appfigures）',
+   bm:['尽管新应用上线量自 2022 年激增 7 倍，2020 年前的应用仍占每一美元营收中的近 70 美分','2025 年后应用所占的营收份额仅 3%'],
+   so:['「2020 年前」群体的单应用营收远高于任何其他群组——它们有数年时间积累受众、优化变现、复利增长','2022–2023 群组在绝对营收上跑赢 2020–2021，靠的是少数爆款','2024、2025 年的应用确实在产生真实营收，但只是老群组的零头，且面对的竞争前所未有']},
+
+  {kind:'voice',a:'Evelin Herrera',r:'EHVM Apps Capital 创始人',tag:'专家评论 · 赢得大局',
+   q:'「这正是应用并购如此受关注的主要原因之一：要在应用商店里赢，你必须是头部表现者。大型发行公司通过『自研新应用 + 收购头部应用』的组合来提高获胜概率。如果你的应用只是温和增长而非指数增长，我的建议是不断测试直到做出（或收购到）一个头部产品——这是唯一能为公司带来巨大差别的玩法。商业（Business）是一个被低估的品类：变现与留存都最强，而用户往往对现有方案不满意。」'},
+ ],
+ kt:{pts:[
+  '增长集中在右尾：YoY MRR 增长中位数为 5.3%，但 P90 超过 306%；萎缩超过 33% 即落入最差四分位。',
+  '每付费用户价值的地区差异巨大：第 1 年 RLTV 中位数北美 $32、西欧 $25、全球 $23、IN/SEA $14——头尾地区相差 2 倍以上。',
+  '转化差距实在，但比价值差距更窄：D35 转化中位数北美 2.6%、西欧 2.0%、IN/SEA 1.4%。',
+  '上线增长真实存在，且明显偏向 iOS：四年间每月上线量增长约 7 倍，iOS 现占新订阅应用上线量约 77%。',
+  '营收仍锚定在老群组：2020 年前上线的应用占全部订阅营收的 69%，2025 年后上线的仅占 3%。'],
+  sum:'订阅市场在扩张，但结果不均衡。规律一以贯之：结果紧紧簇拥在不高的中位数附近，再加上一条由头部表现者组成的长尾来定义品类经济学。如果你在做基准对标，中位数告诉你「是否可行」，而上四分位告诉你「你的模式能否规模化」。'}
+},
+{
+ id:'c2',num:'02',t:'商店与营收经济学',te:'Store and Revenue Economics',
+ intro:'营收高度集中是贯穿整个订阅生态的主题。到达营收里程碑的时间在品类间相差 3 倍以上，只有 4.6% 的新上线应用能在两年内做到月营收 1 万美元。定价架构带来 3 倍以上的 LTV 差距，地区造成 D60 RPI 最高 5 倍的差异。',
+ sec:[
+  {ty:'bars',t:'按品类划分的纯订阅占比',te:'Monetization mix, by category — subs-only share',
+   q:'变现策略在各应用品类间有何不同？',
+   d:{unit:'%',items:[
+     {l:'购物',v:79.6},{l:'商业',v:76.5},{l:'整体',v:63.5,c:'var(--navy)'},{l:'游戏',v:40.5}]},
+   tk:'多数品类偏好纯订阅（整体 63.5%）；游戏是异类——仅 40.5% 纯订阅，且消耗品使用最重（27.5%）。',
+   bm:['整体：63.5% 纯订阅、23.2% +买断、10.7% +消耗品、2.5% 三者皆有','购物（79.6%）与商业（76.5%）是最纯粹的订阅品类','游戏分布最均衡：40.5% 纯订阅、27.5% 消耗品、9.6% 三者皆有'],
+   so:['游戏「三者皆有」的比例是整体均值的 4 倍（9.6% vs 2.5%）','照片与视频的买断组合使用率最高，达 33.0%']},
+
+  {kind:'voice',a:'Thomas Petit',r:'独立应用增长顾问',tag:'专家评论 · 混合变现',
+   q:'「数据显示订阅是变现的核心：只有约 10% 的应用运行真正的混合模式，主要集中在游戏（把 IAP、广告、订阅结合的频率是平均的 4 倍）。2026 年这可能改变——AI 带来的可变成本是推动力。但混合也意味着复杂性，并非适合所有应用。更低垂的果实在定价与组合优化：试用时长、是否设试用、套餐数量、周期、价位、本地化。两个例子：四分之一的应用提供买断套餐；精明的应用会按用户意图与流失模式适配——游戏 82% 卖周订阅、生产力 77% 卖月订阅、健康健身 68% 卖年订阅，同一个模式，三种完全不同的策略。」'},
+
+  {ty:'bars',t:'按地区划分的纯订阅占比',te:'Monetization mix, by geography',
+   q:'变现策略在各地区间有何不同？',
+   d:{unit:'%',items:[
+     {l:'北美',v:61.0},{l:'西欧',v:60.3},{l:'IN/SEA',v:56.4}]},
+   tk:'地区几乎不改变格局：纯订阅占比在所有地区间跨度仅 56.4%–61.0%，相差只有 4.6 个百分点。',
+   bm:['北美 61.0% 纯订阅（最高）','西欧 60.3% 纯订阅','IN/SEA 56.4% 纯订阅（最低），但 +买断占比 29.2%（最高）'],
+   so:['亚太的消耗品组合占比最高，达 12.2%','买断组合在各地区间为 25%–29%，聚集紧密','地区一致性极高——所有模式都在基线 ±4.5% 以内']},
+
+  {ty:'bars',t:'各品类的主导套餐周期',te:'Plan duration mix, by category',
+   q:'各品类的订阅者更多选择哪种套餐周期？',
+   d:{unit:'%',items:[
+     {l:'游戏 · 周',v:82},{l:'生产力 · 月',v:77},{l:'健康健身 · 年',v:68},{l:'购物 · 年',v:66},{l:'旅行 · 年',v:66}]},
+   tk:'游戏被周套餐主导（82%），而健康健身的年套餐采用率最高（68%）。套餐周期策略随品类经济学剧烈变化。',
+   bm:['整体上周、月、年大致各占三分之一','年套餐占 68% 以上 = 留存导向策略','周套餐占 80% 以上 = 高流失、高频次模式'],
+   so:['游戏（82% 周）与健康健身（68% 年）是两个极端','生产力是月套餐的异类，达 77%','教育、旅行、购物都偏好年套餐（59%–66%）']},
+
+  {ty:'bars',t:'按订阅周期划分的营收占比',te:'Revenue share, by subscription duration',
+   q:'各品类中哪种套餐周期驱动营收？',
+   d:{unit:'%',items:[
+     {l:'生产力 · 月营收',v:77},{l:'健康健身 · 年营收',v:68},{l:'购物 · 年营收',v:66}]},
+   tk:'按周期划分的营收集中度与销量明显背离——生产力 77% 的营收来自月套餐，而健康健身 68% 的营收来自年套餐。',
+   bm:['月订阅主导整体营收占比','健康健身、教育、旅行的多数营收由年套餐驱动','除游戏外，周套餐在各品类营收中很少超过 30%'],
+   so:['生产力 77% 的月营收占比是所有「品类×周期」组合中最高','游戏 82% 的周销量因价格低而转化为较低的营收占比','购物在销量渗透较低的情况下仍有 66% 的年营收']},
+
+  {ty:'bars',t:'按营收层级划分的有 Web 营收项目占比',te:'Share of projects with any web revenue, by revenue tier',
+   q:'Web 营收的采用率随应用营收层级如何变化？',
+   d:{unit:'%',items:[
+     {l:'Tier 5（头部）',v:41},{l:'Tier 4',v:28},{l:'Tier 1（业余）',v:1.3}]},
+   tk:'Web 营收的采用率随层级急剧上升：41% 的头部应用（Tier 5）产生 Web 营收，而业余应用（Tier 1）仅 1.3%。',
+   bm:['Tier 5：41% 采用 Web','Tier 4：28% 采用 Web','Tier 1：1.3% 采用 Web'],
+   so:['Tier 5（41%）与 Tier 1（1.3%）相差 31 倍','清晰的阶梯函数：每一层级大致是上一层的两倍','说明 Web 基础设施投入与规模高度相关']},
+
+  {kind:'voice',a:'Thomas Petit',r:'独立应用增长顾问',tag:'专家评论 · Web 营收崛起',
+   q:'「应用里的 Web 营收并非缓慢生长，而是在 2025 年突然爆发，背后有三套并行的玩法：① Web-to-app 已成主流——在 Web 上获客、转化，再把用户引入应用获得更好的体验与留存（Noom 十年前就证明了这条路）；② App-to-web 刚浮现，注定下一步爆发——开发者谨慎地把用户从应用导向非商店支付；③ 游戏走了第三条路——新用户体验仍在应用内，而 Web 商店瞄准已留存的高价值用户（Playtika 已超过营收的 25%，目标 40%）。分发极不均衡：三分之二集中在美国。」'},
+
+  {ty:'bars',t:'按品类划分的 D14 平均每次安装营收（RPI）',te:'Average RPI at Day 14, by category',
+   q:'D14 的营收基准是多少？',
+   d:{unit:'$',items:[
+     {l:'健康健身',v:0.48},{l:'商业',v:0.31},{l:'教育',v:0.30},{l:'整体中位数',v:0.23,c:'var(--navy)'},{l:'游戏',v:0.08}]},
+   tk:'健康健身以 D14 中位数 RPI $0.48 领跑早期变现，几乎是游戏（$0.08）的 6 倍——品类经济学差异巨大。',
+   bm:['全品类 D14 中位数 $0.23','$0.48 以上 = 强劲的早期变现（健康健身头部四分位）','低于 $0.10 暗示依赖规模的商业模式'],
+   so:['健康健身（$0.48）领先，游戏（$0.08）垫底','商业（$0.31）与教育（$0.30）早期变现良好','游戏分布紧凑，呈现一致的低均值 RPI 模式']},
+
+  {ty:'bars',t:'按品类划分的 D60 平均每次安装营收（RPI）',te:'Average RPI at Day 60, by category',
+   q:'营收从 D14 到 D60 如何增长？',
+   d:{unit:'$',items:[
+     {l:'健康健身',v:0.66},{l:'商业',v:0.50},{l:'整体中位数',v:0.34,c:'var(--navy)'},{l:'游戏',v:0.14}]},
+   tk:'到 D60，健康健身的 RPI 中位数达 $0.66（仍是游戏 $0.14 的 4.7 倍），随着留存导向品类复利累积，差距在拉大。',
+   bm:['全品类 D60 中位数 $0.34','$0.66 以上 = 强劲的 60 天变现','D14→D60 约 1.5 倍的乘数是典型值'],
+   so:['健康健身从 $0.48（D14）增至 $0.66（D60）：1.4 倍','游戏从 $0.08 增至 $0.14：1.7 倍乘数但绝对值低','商业的绝对增长最高：$0.31→$0.50（+$0.19）']},
+
+  {ty:'bars',t:'按地区划分的 D14 平均每次安装营收（RPI）',te:'Average RPI at Day 14, by geography',
+   q:'哪些地区产生最高的 D14 营收？',
+   d:{unit:'$',items:[
+     {l:'北美',v:0.38},{l:'亚太',v:0.28},{l:'西欧',v:0.25},{l:'IN/SEA',v:0.08}]},
+   tk:'北美用户在 D14 产生 $0.38 的 RPI 中位数（是 IN/SEA $0.08 的 5 倍），反映出购买力与变现成熟度。',
+   bm:['北美：$0.38 中位数','西欧：$0.25 中位数','IN/SEA：$0.08 中位数'],
+   so:['北美（$0.38）与 IN/SEA（$0.08）相差 5 倍','亚太（$0.28）跑赢西欧（$0.25）','拉美、MEA、ROW 紧紧聚集在 $0.10 附近']},
+
+  {ty:'bars',t:'按地区划分的 D60 平均每次安装营收（RPI）',te:'Average RPI at Day 60, by geography',
+   q:'D60 营收随地区如何变化？',
+   d:{unit:'$',items:[
+     {l:'北美',v:0.55},{l:'西欧',v:0.33},{l:'IN/SEA',v:0.11}]},
+   tk:'北美应用的 D60 RPI 是 IN/SEA 的 5 倍，中位数 $0.55 对 $0.11。',
+   bm:['北美中位数 $0.55，头部四分位高于 $1.39','欧洲中位数 $0.33，表现均衡','IN/SEA 中位数 $0.11，反映较低的价位'],
+   so:['最高与最低地区相差 5 倍','北美头部表现者在 P90 达到 $3.19','拉美更接近欧洲，而非 IN/SEA']},
+
+  {ty:'groups',t:'按主导套餐周期划分的 D14 与 D60 RPI',te:'RPI after 14 and 60 days, split by plan duration',
+   q:'更长的套餐是否驱动更多营收？',
+   d:{unit:'$',series:['D14','D60'],items:[
+     {l:'年套餐主导',v:[0.36,0.46]},{l:'周套餐主导',v:[0.19,0.32]},
+     {l:'月套餐主导',v:[0.18,0.29]},{l:'买断主导',v:[0.19,0.24]}]},
+   tk:'最畅销套餐为年订阅的应用在 D14（$0.36）和 D60（$0.46）都产生最高的总 RPI。注：应用按其最畅销套餐分类，但营收数字反映该应用的全部营收。',
+   bm:['年套餐主导应用：D14 $0.36，D60 $0.46','月套餐主导应用：D14 $0.18，D60 $0.29','周套餐主导应用：D14 $0.19，D60 $0.32','买断主导应用：D14 $0.19，D60 $0.24'],
+   so:['以年订阅为主的应用在 D14 对安装的变现约比其他组好 2 倍','年套餐主导应用的离散度很大，方差高','D14→D60 的增长在周（+68%）和月（+61%）主导应用上最强']},
+
+  {kind:'voice',a:'Phil Carter',r:'Elemental Growth 创始人兼 CEO',tag:'专家评论 · 最大化 RPI',
+   q:'「数据给出两个关键洞察：① 硬付费墙应用的 RPI 约为免费增值的 8–9 倍（D14 中位数 $2.32 vs $0.27；D60 $3.09 vs $0.38）；② 年套餐的 RPI 约为月套餐的 2 倍、周套餐的 5 倍。结论很清楚：让用户在理解核心价值主张后立即付费，并推动他们选择年套餐，是最可靠的快速变现方式。这对 AI 应用尤其重要——服务边际订阅者的成本不再接近于零，许多 AI 应用因此提供不那么慷慨的免费版、缩短试用、推年套餐，或为 AI 功能引入更高价位的订阅层级。」'},
+
+  {ty:'groups',t:'按接入方式与价位划分的 D14 与 D60 RPI',te:'RPI by access method and pricepoint',
+   q:'定价策略如何影响营收？',
+   d:{unit:'$',series:['D14','D60'],items:[
+     {l:'硬付费墙',v:[2.32,3.09]},{l:'高价位',v:[0.61,0.94]},{l:'低价位 / 免费增值',v:[0.08,0.11]}]},
+   tk:'硬付费墙应用产生的 D14 RPI 是低价免费增值应用的 9 倍（中位数 $2.32 vs $0.27）；到 D60 仍维持 8 倍优势（$3.09 vs $0.38）。',
+   bm:['硬付费墙：D14 中位数 $2.32（头部四分位 >$4.50），D60 $3.09（>$5.50）','高价位：D14 $0.61，D60 $0.94','低价位：D14 $0.08，D60 $0.11'],
+   so:['硬付费墙主导早期变现，从 D14 到 D60 增长 33%','最高与最低价位层级相差约 8 倍','免费增值约为硬付费墙表现的 12%；低价应用从 D14 到 D60 仅增 $0.03']},
+
+  {ty:'bars',t:'按品类划分的第 1 个月每付费用户 RLTV',te:'RLTV per payer after 1 month, by category',
+   q:'每位付费用户的月营收是多少？',
+   d:{unit:'$',items:[
+     {l:'健康健身',v:24.23},{l:'商业',v:18.76},{l:'游戏',v:8.41}]},
+   tk:'健康健身以中位数 $24.23 领跑第 1 个月 RLTV，几乎是游戏（$8.41）的 3 倍。',
+   bm:['健康健身中位数 $24.23，头部四分位高于 $39.00','商业中位数 $18.76，B2B 定位强劲','游戏中位数 $8.41，价位低但量大'],
+   so:['头尾品类相差 3 倍','健康健身头部表现者的 RLTV 超过 $60','旅行与工具聚集在中间层']},
+
+  {ty:'bars',t:'按品类划分的第 1 年每付费用户 RLTV',te:'RLTV per payer after 1 year, by category',
+   q:'每位付费用户的年营收是多少？',
+   d:{unit:'$',items:[
+     {l:'健康健身',v:35.64},{l:'商业',v:35.48},{l:'生产力',v:24.95},{l:'教育',v:22.82},{l:'游戏',v:11.22}]},
+   tk:'健康健身应用以中位数 $35.64 领跑年 RLTV，是游戏（$11.22）的 3 倍多；商业紧随其后（$35.48）。',
+   bm:['商业中位数 $35.48，头部四分位高于 $69.19','健康健身中位数 $35.64，留存价值强劲','游戏中位数 $11.22，年度承诺较低'],
+   so:['最优秀的商业应用第 1 年每付费用户 RLTV 超过 $120','头尾品类相差 3 倍','生产力（$24.95）与教育（$22.82）构成稳健的中间层']},
+
+  {ty:'groups',t:'按地区划分的第 1 个月与第 1 年每付费用户 RLTV',te:'RLTV per payer by geography',
+   q:'每付费用户 RLTV 随地区如何变化？',
+   d:{unit:'$',series:['第 1 个月','第 1 年'],items:[
+     {l:'西欧',v:[17.89,26.64]},{l:'北美',v:[17.02,26.07]},{l:'IN/SEA',v:[10.59,19.32]}]},
+   tk:'西欧以第 1 个月中位数 $17.89 领跑（比 IN/SEA $10.59 高 69%）；第 1 年西欧 $26.64，仅略高于北美 $26.07。',
+   bm:['第 1 个月：北美 $17.02、西欧 $17.89、IN/SEA $10.59','第 1 年：北美 $26.07（头部四分位 >$46）、西欧 $26.64、IN/SEA $19.32'],
+   so:['每付费用户 RLTV 的地区差距比 RPI 指标更窄','欧洲每位付费用户花得更多，但转化率更低','第 1 年后地区差距进一步收窄，所有地区头部四分位都有 2 倍上行空间']},
+
+  {ty:'groups',t:'按接入方式或价位划分的第 1 个月与第 1 年 RLTV',te:'RLTV per payer by access method or pricepoint',
+   q:'定价如何影响每付费用户 RLTV？',
+   d:{unit:'$',series:['第 1 个月','第 1 年'],items:[
+     {l:'高价位',v:[35.89,62.19]},{l:'中价位',v:[15.78,28.75]},{l:'低价位',v:[6.67,10.69]}]},
+   tk:'高价位应用第 1 个月 RLTV 中位数 $35.89，是低价位（$6.67）的 5.4 倍；到第 1 年差距扩大到 $62.19 对 $10.69，近 6 倍。',
+   bm:['高价位：第 1 个月 $35.89（头部四分位 >$56），第 1 年 $62.19（>$109.64）','中价位：$15.78 → $28.75','低价位：$6.67 → $10.69'],
+   so:['高价位第 1 年 RLTV 比第 1 个月高 79%','定价层级之间相差 6 倍','低价位从第 1 个月到第 1 年的百分比增幅最小']},
+
+  {ty:'bars',t:'上线一年后的月营收（按品类，中位数）',te:'Monthly revenue 1 year after launch, by category',
+   q:'哪些品类显示出最好的上线后增长势头？',
+   d:{unit:'$',items:[
+     {l:'照片与视频',v:124},{l:'全品类中位数',v:72,c:'var(--navy)'},{l:'游戏',v:56},{l:'旅行',v:35}]},
+   tk:'跨品类中位数约 $72/月，但头部 10% 拉到 $2,500 以上——36 倍的差距，定义了该指标极端的右偏。',
+   bm:['约 $72/月 = 上线一年后整体中位数','高于 $429 = 头部四分位','高于 $2,574 = 全品类头部 10%','照片与视频品类中位数最高（$124），旅行垫底（$35）'],
+   so:['游戏头部 10% 达 $4,554，几乎是全品类头部 10% 的 2 倍，尽管其中心值低于中位数（$56）','整体中间 50% 跨度 $16–$429（27 倍），对营收指标而言异常宽','旅行是压缩最厉害的品类：头部 10% 仅 $822']},
+
+  {kind:'voice',a:'Olivia Moore',r:'Andreessen Horowitz（a16z）',tag:'Minisode · 非游戏应用营收的繁荣',
+   q:'「① 应用营收的繁荣不只关乎 AI——非游戏 IAP 同比增长 21%，但只有 35 亿美元来自生成式 AI，更多流入了短剧、社交、工具、娱乐等品类。② ChatGPT 重置了消费者愿意支付的标准——AI 出现前多数消费者订阅上限约为每年 60 美元，ChatGPT 把每月 20 美元变成常态，AI 应用的 ARPU 是 AI 前的 2 倍。③ 垂直、有主见的产品胜过单薄的 AI 套壳——围绕大平台不会优先做的具体场景做深产品。」'},
+
+  {ty:'groups',t:'从上线到达到营收里程碑的中位天数',te:'Median days from launch to revenue milestones',
+   q:'应用要多久才能达到月营收里程碑？',
+   d:{unit:'d',series:['到 $1K','到 $10K'],items:[
+     {l:'游戏',v:[32,53]},{l:'社交与生活方式',v:[45,90]},{l:'全品类',v:[58,109]},{l:'商业',v:[113,200]}]},
+   tk:'游戏达到月营收 $1K 最快（中位数 32 天），而商业需要 113 天——相差 3.5 倍。（社交$10K、商业$10K 为示意区间。）',
+   bm:['游戏到 $1K：32 天 → 到 $10K：53 天','社交与生活方式到 $1K：45 天 = 早期势头快','商业到 $1K：113 天 = 慢，但 LTV 更高'],
+   so:['游戏的速度优势一直保持到 $10K 里程碑','购物呈现不规律的进程（59 → 238 → 296 天）','全品类中位数：到 $1K 58 天，到 $10K 109 天']},
+
+  {ty:'groups',t:'新上线应用在头两年内达到营收里程碑的占比',te:'Share of newly-launched apps hitting revenue milestones',
+   q:'多大比例的应用能达到月营收里程碑？',
+   d:{unit:'%',series:['达到 $1K','达到 $10K'],items:[
+     {l:'照片与视频',v:[21.4,7.3]},{l:'游戏',v:[20.0,8.9]},{l:'全品类',v:[17.3,4.6]},{l:'商业',v:[14.7,1.6]}]},
+   tk:'照片与视频以 21.4% 的 $1K 达成率领先，而全部应用中只有 4.6% 能达到 $10K。',
+   bm:['照片与视频：21.4% 达到 $1K，7.3% 达到 $10K','游戏：20.0% 达到 $1K，8.9% 达到 $10K（最高的 $10K 达成率）','全品类：17.3% 达到 $1K，4.6% 达到 $10K；仅 1.7% 达到 $25K'],
+   so:['游戏 $10K 达成率最高，尽管 $1K 达成率属中游','商业：14.7% 达到 $1K，但只有 1.6% 达到 $10K','从 $1K 到 $10K 里程碑，各品类约有 75% 的掉队']},
+ ],
+ kt:{pts:[
+  '到达营收的速度取决于品类：游戏 32 天达 $1K MRR，商业需 113 天。只有 4.6% 的应用在两年内达到 $10K MRR，仅 1.7% 达到 $25K。',
+  '定价能力会复利：高价位应用月 RLTV $35.89，低价位 $10.69；到第 1 年差距扩大到 $62.19 vs $10.69。',
+  '留存与品类模式比早期 ARPU 更重要：健康健身 D14 RPI $0.48、D60 $0.66，接近游戏 D60（$0.14）的 5 倍。',
+  '地区塑造结果上限：北美 D60 RPI 中位数 $0.55，IN/SEA 仅 $0.11——5 倍差距。',
+  '营收构成高度集中：生产力 77% 营收来自月套餐，健康健身 68% 来自年套餐；Web 营收全球占 3.2%，北美 4.9%、IN/SEA 仅 0.8%。'],
+  sum:'纵观订阅生态，营收集中是定义性主题。结果一致地紧贴不高的中位数，再加上一条由头部表现者驱动品类经济学的长尾。做基准对标时，中位数告诉你「可行性」，上四分位告诉你「你的模式能否规模化」。'}
+},
+{
+ id:'c3',num:'03',t:'漏斗表现',te:'Funnel Performance',
+ intro:'在订阅应用中，表现高度「前置」——但前置发生的位置与方式取决于地区、品类、接入模式、价位和试用设计。第 0 天主导着试用启动与付费转化。北美在付费转化上一贯领先，IN/SEA 在漏斗大部分环节落后。',
+ sec:[
+  {ty:'bars',t:'按品类划分的「下载→试用」转化率（D30）',te:'Download-to-trial, by category',
+   q:'D30 下载到试用转化率随品类如何变化？',
+   d:{unit:'%',items:[
+     {l:'商业',v:9.1},{l:'健康健身',v:6.9},{l:'教育',v:6.5},{l:'工具',v:6.5},{l:'游戏',v:4.4},{l:'旅行',v:4.1},{l:'媒体娱乐',v:4.0}]},
+   tk:'商业以中位数 9.1% 领跑试用转化，是游戏（4.4%）的 2 倍多。',
+   bm:['商业中位数 9.1%，头部四分位高于 16.2%','其他高表现者：健康健身 6.9%、教育 6.5%、工具 6.5%','媒体娱乐（4.0%）与旅行（4.1%）中位数低于游戏'],
+   so:['多数非游戏品类的下载到试用转化在 5%–6% 之间','头尾品类相差 2 倍','健康健身头部表现者转化超过 23%']},
+
+  {ty:'bars',t:'按地区划分的「下载→试用」转化率（D30）',te:'Download-to-trial, by geography',
+   q:'D30 下载到试用转化率随地区如何变化？',
+   d:{unit:'%',items:[
+     {l:'北美',v:7.1},{l:'亚太',v:5.7},{l:'西欧',v:5.0},{l:'其他地区',v:3.4,c:'var(--navy)'}]},
+   tk:'下载到试用率在各地区间相差 2 倍或以上，北美与亚太领先。',
+   bm:['北美中位数 7.1%（头部四分位 >15.0%）','亚太中位数 5.7%（头部四分位 >13.5%）','西欧中位数 5.0%','其余地区（IN/SEA、拉美、MEA、ROW）中位数 3.0%–3.7%'],
+   so:['北美中位数约为世界其他地区的 2 倍','北美最差四分位应用与许多地区的中位数相当','差距在高分位拉大：北美头部 10% 接近 25%']},
+
+  {ty:'groups',t:'到付费的时间：免费增值 vs 硬付费墙',te:'Time-to-paid, freemium vs. hard paywall',
+   q:'到付费的时间随接入方式如何不同？',
+   d:{unit:'%',series:['第 0 天','第 4–7 天','第 6 周以后'],items:[
+     {l:'免费增值',v:[33,8,23]},{l:'硬付费墙',v:[33,25.7,15.3]}]},
+   tk:'两种模式都有 60% 以上的转化在第 7 天前完成，但硬付费墙在第 4–7 天有明显的尖峰（25.7%），而免费增值有更长的尾巴（6 周以后）。',
+   bm:['两种方式都有约三分之一的转化发生在第 0 天','60% 以上的转化发生在 1 周内','免费增值应用有 23% 的转化要到下载 6 周以后才发生'],
+   so:['硬付费墙第 4–7 天的尖峰（25.7%）由 7 天试用到期驱动','免费增值的后期转化（第 6 周+）比硬付费墙高 1.5 倍','两种模式的中间几周（第 2–5 周）都很冷清（各约 1%–2%）']},
+
+  {kind:'voice',a:'Daphne Tideman',r:'增长顾问',tag:'专家评论 · 定价心理',
+   q:'「今年的变化并非随机。年订阅似乎不再受宠（去年占所有订阅周期的 41.4%，今年只有 33.6%），但价格保持稳定；月套餐反而上升，部分品类周套餐也在涨。这像是用户在当前经济与 AI 竞争加剧下出现的『承诺障碍』。本以为试用会增加，结果没有——试用反而平均缩短了。会赢的应用不会追逐潮流，它们会聚焦于阻碍用户的具体摩擦，并围绕它来构建。」'},
+
+  {ty:'bars',t:'按价位划分的「下载→试用」转化率',te:'Download-to-trial, by pricepoint',
+   q:'下载到试用转化率随价位如何变化？',
+   d:{unit:'%',items:[
+     {l:'高价位',v:8.9},{l:'中价位',v:5.4},{l:'低价位',v:4.4}]},
+   tk:'更高价位的应用把下载转化为试用的速率几乎是低价位的 2 倍，但波动也更大。',
+   bm:['高价位中位数 8.9%（头部四分位 >16.5%）','中价位中位数 5.4%（头部四分位 >11.6%）','低价位中位数 4.4%（头部四分位 >10.3%）'],
+   so:['高价位应用头部 10% 达到 27.0% 的转化','价位层级在每个分位上呈现一致的约 1.5–2 倍阶梯','上四分位率在每个价位上约为中位数的 2 倍']},
+
+  {ty:'bars',t:'按品类划分的「到试用的时间」（第 0 天启动占比）',te:'Time to trial, by category',
+   q:'各品类用户下载后多快开始试用？',
+   d:{unit:'%',items:[
+     {l:'商业',v:89.9},{l:'健康健身',v:82.1},{l:'游戏',v:81.5},{l:'生产力',v:78}]},
+   tk:'几乎所有试用启动都发生在第 0 天——没有立即试用的用户，往往根本不会试用。',
+   bm:['商业：89.9% 在第 0 天（最高）','健康健身：82.1% 在第 0 天','游戏：81.5% 在第 0 天','生产力：78% 在第 0 天（最低）'],
+   so:['商业应用以近 90% 的当日试用启动领先','生产力（颇为讽刺）有最高的「延迟试用」率，达 22%','第 1–3 天捕获大多数剩余启动；第 3 天后所有品类的试用启动都降到 5% 以下']},
+
+  {ty:'bars',t:'按品类划分的「试用→付费」转化率',te:'Trial-to-paid, by category',
+   q:'试用到付费转化率随品类如何变化？',
+   d:{unit:'%',items:[
+     {l:'旅行',v:43.5},{l:'健康健身',v:37.7},{l:'游戏',v:25.0},{l:'照片与视频',v:22.2}]},
+   tk:'旅行与健康健身的试用到付费转化中位数最高；照片与视频和游戏明显落后。',
+   bm:['旅行中位数 43.5%（头部四分位 >62.4%）','健康健身中位数 37.7%（头部四分位 >51.4%）','照片与视频中位数 22.2%（最低；头部四分位 >33.1%）','游戏中位数 25.0%（头部四分位 >39.8%）'],
+   so:['旅行、购物、健康健身的「地板」最高，各分位转化都高','媒体娱乐分布最宽：11.5% 到 69.5%','方差大的品类（游戏、媒体娱乐、工具）暗示变现高度可变']},
+
+  {ty:'bars',t:'按地区划分的「试用→付费」转化率',te:'Trial-to-paid, by geography',
+   q:'试用到付费转化率随地区如何变化？',
+   d:{unit:'%',items:[
+     {l:'北美',v:34.2},{l:'亚太',v:31.9},{l:'西欧',v:29.7},{l:'拉美 / MEA / ROW',v:21.5,c:'var(--navy)'},{l:'IN/SEA',v:15.2}]},
+   tk:'北美、亚太、西欧领先；IN/SEA 落后，转化率不到它们的一半。',
+   bm:['北美中位数 34.2%（头部四分位 >47.9%）','亚太中位数 31.9%（头部四分位 >45.6%）','西欧中位数 29.7%','IN/SEA 中位数 15.2%（最低；头部四分位 >25.0%）'],
+   so:['IN/SEA 的头部四分位（25.0%）勉强超过其他地区的中位数','北美的「地板」（15.6%）恰好等于 IN/SEA 的中位数','北美、亚太、西欧的头部 10% 达到 60% 以上']},
+
+  {ty:'bars',t:'按试用时长划分的「试用→付费」转化率',te:'Trial-to-paid, by trial duration',
+   q:'试用时长是否影响试用到付费转化率？',
+   d:{unit:'%',items:[
+     {l:'17–32 天试用',v:42.5},{l:'5–9 天试用',v:37.4},{l:'10–16 天试用',v:35.4},{l:'≤4 天试用',v:25.5}]},
+   tk:'更长的试用转化更好：17–32 天试用在中位数上比短试用高约 17 个百分点。',
+   bm:['17–32 天试用中位数 42.5%（头部四分位 >59.4%）','5–9 天试用中位数 37.4%（头部四分位 >52.8%）','≤4 天试用中位数 25.5%（头部四分位 >38.5%）'],
+   so:['最长试用的转化是最短试用的 1.7 倍','10–16 天区间离散度异常：地板很低但上四分位很强','5–9 天似乎是平衡长度与转化的「甜区」']},
+
+  {ty:'bars',t:'按试用时长划分的「第 0 天取消占比」',te:'% of trial cancellations on Day 0, by trial duration',
+   q:'用户何时取消试用，这随试用时长如何变化？',
+   d:{unit:'%',items:[
+     {l:'3 天试用',v:55.4},{l:'7 天试用',v:39.8},{l:'14 天试用',v:35.7},{l:'30 天试用',v:31.1}]},
+   tk:'多数用户立刻取消试用：第 0 天在所有试用长度中都主导取消，越短的试用流失越「前置」。',
+   bm:['3 天试用：55.4% 在第 0 天取消','7 天试用：39.8% 在第 0 天取消','14 天试用：35.7% 在第 0 天取消','30 天试用：31.1% 在第 0 天取消'],
+   so:['超过一半的 3 天试用取消发生在开始后的几小时内','84% 的 3 天试用取消、64% 的 7 天试用取消发生在第 0–1 天之间','7 天试用在第 3–6 天之间取消量偏高']},
+
+  {kind:'voice',a:'Hannah Parvaz',r:'Aperture 创始人',tag:'专家评论 · 从第 0 天开始',
+   q:'「硬付费墙转化率是免费增值的 5 倍：D35 中位数 10.7% vs 2.1%；硬付费墙头部十分位接近 40% 转化。但更具揭示性的是行为——它高度前置，年复一年都是同样的故事，人们仍然不相信。约 50% 的付费转化发生在第 0 天，试用启动绝大多数在第 0 天，取消也聚集在那里。新手引导（onboarding）远比多数团队对待它的程度更重要。如果想在 2026 年赚钱，从第 0 天开始。」'},
+
+  {ty:'bars',t:'按品类划分的「下载→付费」转化率（D35）',te:'Day 35 download-to-paid, by category',
+   q:'哪些品类最擅长把下载转化为付费用户？',
+   d:{unit:'%',items:[
+     {l:'健康健身',v:2.9},{l:'商业',v:2.6},{l:'购物',v:1.3},{l:'游戏',v:1.0}]},
+   tk:'健康健身领跑下载到付费转化；游戏垫底，约为中位数率的三分之一。',
+   bm:['健康健身中位数 2.9%（头部四分位 >6.2%）','商业中位数 2.6%（头部四分位 >5.0%）','游戏中位数 1.0%（最低；头部四分位 >2.3%）','购物中位数 1.3%'],
+   so:['多数品类的地板相当一致（0%–0.3%），但天花板急剧分化','游戏的头部四分位（2.3%）勉强超过许多品类的中位数','头部品类（健康健身、教育、商业）上四分位与头部 10% 的差距也最大']},
+
+  {ty:'bars',t:'按地区划分的「下载→付费」转化率（D35）',te:'Day 35 download-to-paid, by geography',
+   q:'下载到付费转化率随地区如何变化？',
+   d:{unit:'%',items:[
+     {l:'北美',v:2.8},{l:'亚太',v:2.4},{l:'全球中位数',v:2.0,c:'var(--navy)'},{l:'IN/SEA',v:0.7}]},
+   tk:'北美把下载转化为付费的速率是 IN/SEA 的 4 倍；亚太紧随其后。',
+   bm:['北美中位数 2.8%（头部四分位 >6.0%）','亚太中位数 2.4%（头部四分位 >5.1%）','IN/SEA 中位数 0.7%（最低；头部四分位 >1.9%）','全球中位数落在 2.0%'],
+   so:['IN/SEA 的头部四分位（1.9%）低于多数地区的中位数','北美的头部四分位超过其他多数地区的中位数','只有北美的头部 10% 达到两位数转化（10.9%）']},
+
+  {ty:'bars',t:'D35「下载→付费」：免费增值 vs 硬付费墙',te:'Day 35 download-to-paid, freemium vs. hard paywall',
+   q:'接入方式是否影响 35 天内的下载到付费转化？',
+   d:{unit:'%',items:[
+     {l:'硬付费墙',v:10.7},{l:'免费增值',v:2.1}]},
+   tk:'硬付费墙的转化是免费增值的 5 倍，但方差也明显更大。',
+   bm:['硬付费墙中位数 10.7%（头部四分位 >20.0%）','免费增值中位数 2.1%（头部四分位 >4.5%）'],
+   so:['硬付费墙的地板（4.2%）是免费增值中位数的 2 倍','硬付费墙应用头部 10% 达到 38.7% 转化','免费增值分布更紧凑（0.3%–8.2%）；硬付费墙宽（4.2%–38.7%），说明执行比模式本身更重要']},
+
+  {ty:'bars',t:'按价位划分的「下载→付费」转化率（D35）',te:'Day 35 download-to-paid, by pricepoint',
+   q:'定价如何影响下载到付费率？',
+   d:{unit:'%',items:[
+     {l:'高价位',v:2.8},{l:'中价位',v:2.0},{l:'低价位',v:1.4}]},
+   tk:'高价位应用的下载转化中位数是低价位的 2 倍。',
+   bm:['高价位中位数 2.8%（头部四分位 >6.1%）','中价位中位数 2.0%（头部四分位 >4.4%）','低价位中位数 1.4%（头部四分位 >3.7%）'],
+   so:['价位层级在每个分位上呈现一致的约 1.4 倍阶梯','高价位应用分布最宽：头部 10% 达 13.5%','所有价位的头部表现者都能达到中位数的 4–5 倍']},
+
+  {ty:'groups',t:'按品类划分的「到付费的时间」',te:'Time-to-paid, by category',
+   q:'各品类用户下载后多快转化为付费订阅？',
+   d:{unit:'%',series:['第 0 天','第 6 周以后'],items:[
+     {l:'生产力',v:[71.9,12]},{l:'整体',v:[50.6,19.2]},{l:'旅行',v:[40,28.2]},{l:'教育',v:[28.5,20]}]},
+   tk:'一半的转化发生在第 0 天；生产力以近 72% 大幅领先，而旅行的转化更延迟。',
+   bm:['第 0 天转化：整体 50.6%，生产力 71.9%','第 6 周以后转化：整体 19.2%，旅行 28.2%','教育：28.5% 在第 0 天（最低的即时转化）'],
+   so:['转化时间线受各品类试用长度影响：教育、健康健身常用 7 天试用，在第 7 天处转化增加','旅行的尾巴最长：28.2% 在第 6 周后转化','媒体娱乐、社交与生活方式也有 24%–25% 的后期转化']},
+
+  {ty:'bars',t:'按地区划分的「到付费的时间」（第 0 天转化占比）',te:'Time-to-paid, by geography',
+   q:'各地区用户下载后多快转化为付费？',
+   d:{unit:'%',items:[
+     {l:'MEA',v:63.5},{l:'北美',v:44.2}]},
+   tk:'MEA 转化最快（63.5% 在第 0 天）；北美的初次响应最慢。',
+   bm:['MEA：63.5% 在第 0 天转化（最高）','北美：44.2% 在第 0 天转化（最低）'],
+   so:['北美的第 0 天率落后 MEA 近 20 个百分点','北美第 4–7 天占 15.6%（后期周占比最高），很可能与 7 天试用到期相关','西欧的转化尾巴最长，第 6 周以后达 21.2%']},
+
+  {kind:'voice',a:'Marcus Burke',r:'Meta 广告与应用增长顾问',tag:'专家评论 · 看不见的测量天花板',
+   q:'「每次试用成本（CPT）是有用的起点，却是糟糕的终点。一旦你把混合 CPT 当作可靠的表现信号，就会忽视那些真正影响结果的变量——你在地区、试用长度、价位和受众之间做了平均。光是地区就能把试用到付费从 MEA 的 19.5% 中位数挪到北美的 34.2%。先拆解。理解每个维度如何独立影响变现，再把这些洞察反馈给你的获客策略。每个订阅应用都会撞上天花板，对许多应用来说，那是一道测量的天花板。」'},
+ ],
+ kt:{pts:[
+  '北美设定付费转化的天花板：D35 下载到付费中位数北美 2.56% vs IN/SEA 1.37%，北美 P90 达 11.3%。',
+  '试用要么立刻启动，要么几乎不会发生：多数品类 80%–89% 的试用在第 0 天启动。',
+  '更长的试用胜过短试用：试用到付费中位数 ≤4 天 25.5%、5–9 天 37.4%、17–32 天 42.5%。',
+  '硬付费墙的下载到付费转化约为免费增值的 5 倍（10.7% vs 2.1%），但方差很宽，硬付费墙头部 10% 达 38.7%。',
+  '价格按层级抬升转化：下载到付费中位数低 1.4%、中 2.0%、高 2.8%；试用转化中位数为 4.4%、5.4%、8.9%。',
+  '接入模式改变时机模式：硬付费墙在 D4–7 出现尖峰（25.7%），免费增值后期转化更强（第 6 周 22.9% vs 硬付费墙 15.3%）。'],
+  sum:'在订阅应用中，表现高度前置——但前置发生的位置取决于地区、品类、接入模式、价位与试用设计。如果你只对照单一中位数而不考虑地区、价位层级或试用长度，你可能会误诊表现。漏斗的形状和顶线速率同样重要。'}
+},
+{
+ id:'c4',num:'04',t:'定价与组合',te:'Pricing and Packaging',
+ intro:'订阅定价比看上去更「模板化」，但有显著的地区与品类层面差异。各地区主导架构仍是周 $4.99–$6.99、月 $7.99–$9.99、年 $29.99–$39.99。北美与西欧锚定高端，IN/SEA 一贯定价在北美的约 45%–50%。',
+ sec:[
+  {ty:'stack',t:'按品类划分的试用策略',te:'Trial strategy, by category',
+   q:'不同应用品类偏好哪种试用策略？',
+   d:{unit:'%',legend:['混合策略','无试用','纯试用'],items:[
+     {l:'健康健身',v:[59,18.3,22.7]},{l:'游戏',v:[41,27.9,31.1]},{l:'社交与生活方式',v:[42,43.6,14.4]}]},
+   tk:'混合策略（试用 + 无试用选项并存）占主导；健康健身以 59% 领先，而社交更依赖无试用。',
+   bm:['混合策略：各品类 38%–59%（健康健身最高）','无试用策略：18%–44%（社交与生活方式最高，43.6%）','纯试用策略：14%–31%（游戏最高，31.1%）'],
+   so:['健康健身的无试用占比最低，仅 18.3%','社交与生活方式是唯一无试用超过混合试用策略的品类','游戏在三种策略之间分布最均衡']},
+
+  {ty:'groups',t:'试用时长同比变化',te:'Trial durations, year-on-year',
+   q:'试用期是否在变短？',
+   d:{unit:'%',series:['上一年','当前年'],items:[
+     {l:'≤4 天',v:[42.1,46.5]},{l:'5–9 天',v:[43.5,39.9]},{l:'17–32 天',v:[6.1,5.0]}]},
+   tk:'短试用（≤4 天）份额上升，从 42% 升至 46.5%；中等长度试用（5–9 天）下降。',
+   bm:['当前年：46.5% 使用 ≤4 天，39.9% 使用 5–9 天','上一年：42.1% 使用 ≤4 天，43.5% 使用 5–9 天','较长试用（10+ 天）相对稳定，约 14%–15%'],
+   so:['≤4 天试用同比增加 4.4 个百分点','5–9 天试用减少 3.6 个百分点','最长试用（17–32 天）从 6.1% 略降至 5.0%','尽管数据显示更长试用转化更好，转向更短试用的趋势仍在继续']},
+
+  {ty:'bars',t:'按品类划分的试用时长（≤4 天占比）',te:'Trial durations, by category',
+   q:'各品类倾向多长的试用？',
+   d:{unit:'%',items:[
+     {l:'游戏',v:73.3},{l:'照片与视频',v:68.2},{l:'整体',v:46.5,c:'var(--navy)'},{l:'健康健身',v:29}]},
+   tk:'游戏应用偏爱超短试用（73% ≤4 天）；健康健身偏好中等长度（54% 在 5–9 天）；照片与视频严重偏短（68% ≤4 天）。',
+   bm:['短试用（≤4 天）：各品类 29%–73%（游戏最高，健康健身最低）','中等长度（5–9 天）：24%–54%（健康健身最高，游戏最低）','较长试用（10+ 天）：3%–26% 区间（购物最高）'],
+   so:['游戏 73.3% 的 ≤4 天占比是所有品类中最高','旅行在 5–9 天试用中领先（54.3%），险胜健康健身（54.0%）','购物在较长试用中突出，10–16 天（15.5%）和 17–32 天（10.3%）份额都最高']},
+
+  {ty:'groups',t:'按套餐周期划分的价位（同比）',te:'Pricepoints by plan duration, year-over-year',
+   q:'各订阅长度的定价如何演变？（中位数）',
+   d:{unit:'$',series:['上一年','当前年'],items:[
+     {l:'周套餐',v:[5.99,5.99]},{l:'月套餐',v:[7,8]},{l:'年套餐',v:[31.60,34.80]}]},
+   tk:'价格保持惊人稳定；年套餐中位数从 $31.60 略升至 $34.80，周与月套餐持平。',
+   bm:['周套餐：最常见 $5，中位数 $5–$5.90，头部分位 $10（同比不变）','月套餐：最常见 $10，中位数从 $7 升至 $8，头部从 $20 升至 $22.70','年套餐：最常见 $30，中位数从 $31.60 升至 $34.80，头部从 $92 降至 $90'],
+   so:['最常见价位（$5/$10/$30）是黏性极强的心理锚点','所有周期的最差四分位价格都上升了——「地板」在抬升','年套餐分布最宽；月套餐头部分位上涨 13.5%']},
+
+  {kind:'voice',a:'Steve P. Young',r:'App Masters 创始人兼 CEO',tag:'专家评论 · 付费墙之后的瞬间',
+   q:'「激活免费用户的最佳方式，不是往他们脸上塞更大的折扣——而是抓住他们关掉付费墙后的那一刻。『反向试用』策略在用户拒绝优惠后，给他们临时的高级功能访问权——无需信用卡。这时损失厌恶开始起作用：一旦高级功能成为他们工作流的一部分，拿走它就像被夺走东西。关键在于：参与 > 曝光。我们见过这把免费增值转化从 0.4% 提升到 4.5%，而流量和定价都没变。」'},
+
+  {ty:'groups',t:'按品类划分的各套餐周期中位价',te:'Median price per plan duration, by category',
+   q:'各品类的定价是多少？',
+   d:{unit:'$',series:['周','月','年'],items:[
+     {l:'教育',v:[5.99,9.99,44.99]},{l:'健康健身',v:[4.99,9.99,39.94]},
+     {l:'商业',v:[6.89,7.99,34.99]},{l:'游戏',v:[5.81,4.99,24.99]},{l:'旅行',v:[4.99,4.99,20]}]},
+   tk:'教育在年套餐与月套餐上定价最高，商业的周套餐最高；旅行在每个层级都低于市场。',
+   bm:['周套餐中位数 $4.99–$6.89（商业最高，旅行/健康最低）','月套餐中位数 $4.99–$9.99（教育/健康/社交最高，$9.99）','年套餐中位数 $20–$44.99（教育最高，旅行最低）'],
+   so:['教育年套餐中位数最高 $44.99，是旅行 $20 的 2.2 倍','游戏月套餐 $4.99 异常，竟低于其周套餐 $5.81','商业周套餐定价最高（$6.89），暗示以周为重心的变现']},
+
+  {ty:'groups',t:'按地区划分的各套餐周期中位价',te:'Median price per plan duration, by geography',
+   q:'哪些地区在套餐长度间的差价最大？',
+   d:{unit:'$',series:['周','月','年'],items:[
+     {l:'北美',v:[6.99,9.99,39.99]},{l:'西欧',v:[7.03,9.44,39.44]},
+     {l:'亚太',v:[6.49,6.69,29.99]},{l:'IN/SEA',v:[4.61,3.75,18.32]}]},
+   tk:'西欧与北美定价高端；IN/SEA 的价格约为头部市场的 50%。',
+   bm:['周套餐中位数 $4.61–$7.03（西欧最高，IN/SEA 最低）','月套餐中位数 $3.75–$9.99（北美最高，IN/SEA 最低）','年套餐中位数 $18.32–$39.99（北美最高，IN/SEA 最低）'],
+   so:['北美在月/年定价上一贯最高','IN/SEA 在所有周期上定价为头部市场的 46%–54%','西欧周套餐超过北美，但月、年套餐落后','亚太周套餐（$6.49）几乎追平北美（$6.99），但月、年套餐落后']},
+
+  {ty:'stack',t:'按品类划分的套餐组合（已售订阅）',te:'Plan mix (subscriptions sold), by category',
+   q:'周套餐与年套餐分别在哪些品类的销售中占主导？',
+   d:{unit:'%',legend:['周','月','年','买断/其他'],items:[
+     {l:'整体',v:[24,42,34,0]},{l:'游戏',v:[82,9,5,4]},
+     {l:'生产力',v:[6,15,77,2]},{l:'健康健身',v:[8,68,21,3]}]},
+   tk:'游戏倾向周套餐（82%）；生产力偏好年套餐（77%）；整体市场：42% 月、34% 年。',
+   bm:['周套餐：各品类 4%–47%（社交最高，健康健身最低）','月套餐：13%–77%','年套餐：13%–77%（生产力最高，游戏最低，仅 13%）','买断/其他：4%–18%'],
+   so:['游戏 82% 的周套餐主导是极端值，与其超短试用策略匹配','生产力 77% 的年套餐映射企业/B2B 采购模式','健康健身偏月（68%），尽管定位高端','购物（66%）与旅行（66%）偏年套餐，匹配季节性消费']},
+
+  {ty:'stack',t:'按地区划分的套餐组合（已售订阅）',te:'Plan mix (subscriptions sold), by geography',
+   q:'订阅周期组合在各地区间如何变化？',
+   d:{unit:'%',legend:['周','月','年','买断/其他'],items:[
+     {l:'北美',v:[20,36,40,4]},{l:'西欧',v:[20,41,35,4]},
+     {l:'MEA',v:[20,55,22,3]},{l:'拉美',v:[29,46,22,3]}]},
+   tk:'MEA 月套餐领先（52%–55%）；北美在月/年之间平衡（36%/40%）。',
+   bm:['周套餐：各地区 16%–29%（拉美最高，亚太最低）','月套餐：36%–55%（MEA 最高，北美最低）','年套餐：19%–40%（北美最高，MEA 最低）','买断/其他：普遍低于 5%'],
+   so:['北美最偏年套餐（40%），匹配年度计费偏好','拉美偏好周套餐（29%），暗示新兴市场的订阅模式','MEA 55% 的月套餐最高，体现其「即用即付」偏好','西欧与北美高度相似（35% 年，41% 月）']},
+ ],
+ kt:{pts:[
+  '地区压缩、天花板清晰：北美月 $9.99、年 $39.99 领先，西欧紧随；IN/SEA 月 $3.75、年 $18.32，约为北美一半。',
+  '年定价小幅上行，周/月未动：年套餐中位价升至 $34.80（原 $31.60），周（$5.99）、月（$10）持平。',
+  '品类定价能力差异显著：教育年套餐 $44.99 领先，健康健身约 $39.94 年/$9.99 月，游戏结构性更低（$4.99 月/$24.99 年）。',
+  '月 $9.99 是结构性锚点：年定价在 11 个品类中有 8 个集中在 $29.99 或 $39.99。',
+  '短试用份额在上升：≤4 天试用从 42.1% 升至 46.5%，而较长试用（17–32 天）略降至 5.0%——尽管数据显示更长试用转化更好。'],
+  sum:'订阅定价比表面更模板化。同比看，中位定价大体稳定。品类差异更明显：教育与健康健身维持 $39.99–$44.99 的年定价，游戏与旅行更接近 $20–$29.99。试用策略与时长进一步区分组合：混合试用占主导，但短试用（≤4 天）如今占全部试用的 46.5%，同比增加 4.4 个百分点。'}
+},
+{
+ id:'c5',num:'05',t:'付费墙与优惠',te:'Paywalls and Offers',
+ intro:'促销机制与付费墙设计遵循一致的模式：多数应用不使用引导优惠，多数付费墙默认两个套餐，年定价主导展示，UI 模式出奇地标准化。差异存在——尤其按表现层级与品类——但重心很紧。',
+ sec:[
+  {ty:'stack',t:'按品类划分的付费墙套餐数量分布',te:'Distribution of paywalls by number of plans, by category',
+   q:'各品类的付费墙提供几个套餐周期？',
+   d:{unit:'%',legend:['1 个套餐','2 个套餐','3+ 个套餐'],items:[
+     {l:'健康健身',v:[20,60,20]},{l:'购物',v:[40,54,6]},{l:'旅行',v:[27,46,27]}]},
+   tk:'两套餐付费墙占主导（各品类 41%–60%）；购物是异类，40% 为单套餐付费墙。',
+   bm:['1 个套餐：20%–40%（购物最高，健康健身最低）','2 个套餐：41%–60%（健康健身最高 60%，游戏最低）','3+ 个套餐：6%–27%（旅行最高，购物最低）'],
+   so:['购物 40% 的单套餐率是健康健身的 2 倍','旅行以 27% 领跑 3+ 套餐；购物以 6% 垫底']},
+
+  {ty:'stack',t:'按品类划分的付费墙展示的套餐周期',te:'Plan durations offered on paywalls, by category',
+   q:'各品类的付费墙上出现哪些套餐周期？',
+   d:{unit:'%',legend:['周','月','年','买断'],items:[
+     {l:'健康健身',v:[18,28,44,10]},{l:'游戏',v:[20,34,28,18]},{l:'照片与视频',v:[33,22,40,5]}]},
+   tk:'年套餐在各品类领先（28%–44%），买断套餐在游戏最常见（18%），周套餐变化显著（10%–33%）。',
+   bm:['周套餐展示：10%–33%（照片与视频最高，旅行最低）','月套餐展示：22%–44%（购物最高）','年套餐展示：28%–44%（健康健身最高，游戏最低）','买断展示：5%–18%（游戏最高）'],
+   so:['游戏 18% 的买断展示是其他品类的 2–3 倍','照片与视频以 33% 领跑周套餐；旅行以 10.5% 垫底']},
+
+  {ty:'bars',t:'付费墙 UI 元素的使用率（中位数）',te:'Distribution of UI elements in paywalls',
+   q:'哪些付费墙 UI 元素被最广泛使用？',
+   d:{unit:'%',items:[
+     {l:'高亮定价',v:74.5},{l:'多套餐选项',v:59.2},{l:'免费试用文案',v:54.0},
+     {l:'倒计时器',v:1.4},{l:'进度条',v:0.2}]},
+   tk:'高亮定价以 74.5% 的中位数领先。倒计时器（≤1.4%）和进度条（≤0.2%）几乎不存在。',
+   bm:['高亮定价：74.5% 中位数，分布紧凑（72.6%–77.0%）','多套餐选项：59.2% 中位数','免费试用文案：54.0% 中位数；旅行（43.6%）比商业（60.0%）低 1.4 倍'],
+   so:['照片与视频的「取消保障」（25.0%）比次低品类低约 8 个百分点','购物在用户证言上领先（16.9%），几乎是照片与视频（5.9%）的 3 倍','倒计时器与进度条在每个品类都接近于零']},
+
+  {kind:'voice',a:'Sylvain Gauchet',r:'Reading.com 增长负责人 / GrowthGems.co',tag:'专家评论 · 越多越好，魔鬼在细节',
+   q:'「订阅应用的繁荣带来了一些用户疲劳与怀疑。开发者知道用户不想因忘记取消而被『烧到』，因此多数付费墙都可滚动且文字密集。另一个新兴趋势是多步付费墙——把功能、免费试用条款、定价拆成几块。与此同时，转化率优化比以往更重要：高亮定价、显示折扣徽章、『随时取消』正在成为标配。略带模糊的『继续（Continue）』仍是触发支付/试用表单的主导 CTA。有趣的是，我们已经看到『在应用内继续』被使用——这预示着更多 app-to-web 流程。」'},
+
+  {ty:'stack',t:'按品类划分的付费墙文字密度',te:'Distribution of paywalls by text density, by category',
+   q:'各品类的付费墙文字有多密集？',
+   d:{unit:'%',legend:['低密度','中密度','高密度'],items:[
+     {l:'游戏',v:[13,24,63]},{l:'购物',v:[19,36,45]},{l:'照片与视频',v:[27,28,45]}]},
+   tk:'高文字密度占主导（45%–63%）；游戏以 63% 领先；照片与视频使用最多的低密度付费墙（27%）。',
+   bm:['低文字密度：13%–27%（照片与视频最高，游戏最低）','中文字密度：24%–36%（购物最高，游戏最低）','高文字密度：45%–63%（游戏最高，购物最低）'],
+   so:['游戏 63% 的高密度率比购物 45% 高 18 个百分点','照片与视频 27% 的低密度是游戏率（13%）的 2 倍']},
+
+  {ty:'bars',t:'按品类划分的可滚动付费墙占比',te:'Share of scrollable paywalls, by category',
+   q:'静态付费墙与可滚动付费墙的比例如何？',
+   d:{unit:'%',items:[
+     {l:'旅行',v:76},{l:'教育',v:72},{l:'健康健身',v:70},{l:'照片与视频',v:59}]},
+   tk:'可滚动付费墙占多数（59%–76%）；旅行以 76% 领先；照片与视频最低，为 59%。',
+   bm:['可滚动付费墙：59%–76%（旅行最高，照片与视频最低）','非滚动付费墙：24%–41%（照片与视频最高，旅行最低）'],
+   so:['旅行 76% 的可滚动率比照片与视频 59% 高 17 个百分点','教育（72%）与健康健身（70%）紧贴旅行']},
+
+  {ty:'bars',t:'付费墙 CTA（行动号召）文案使用率',te:'Distribution of paywall CTA language',
+   q:'最常见的 CTA 按钮文案是什么？（示意排序）',
+   d:{unit:'',items:[
+     {l:'Continue 继续',v:5},{l:'Subscribe 订阅',v:4},{l:'Start Free Trial 开始试用',v:3.5},{l:'Try Free 免费试用',v:3}],max:5},
+   tk:'「Continue（继续）」主导 CTA 按钮；「Subscribe」与「Start Free Trial」紧随；动态定价模板被广泛使用。',
+   bm:['主要 CTA：Continue、Subscribe、Start Free Trial、Try Free','辅助 CTA：Unlock、Get Started、Upgrade to Premium','动态元素：价格模板（product.price、product.price_per_period）'],
+   so:['「Cancel Anytime（随时取消）」常与主 CTA 显著并列出现','动态价格模板在各应用中被广泛使用']},
+
+  {ty:'bars',t:'按品类划分的优惠使用率',te:'Offer usage, by category',
+   q:'促销优惠在各品类的使用有多广泛？',
+   d:{unit:'%',items:[
+     {l:'健康健身',v:14.0},{l:'整体',v:9.3,c:'var(--navy)'},{l:'游戏',v:3.6}]},
+   tk:'整体上不到 10% 的应用使用优惠（9.3%）；健康健身以 14% 领先；游戏垫底，仅 3.6%。',
+   bm:['整体优惠使用率：9.3% 的应用','各品类区间：3.6%–14.0%','领先者：健康健身（14.0%）；最低：游戏（3.6%）'],
+   so:['超过 90% 的应用不使用促销优惠','健康健身的采用率几乎是游戏的 4 倍']},
+
+  {ty:'bars',t:'通过引导优惠获取的新付费用户占比（按层级）',te:'Share of new payers acquired via intro offer, by tier',
+   q:'多大比例的新付费用户通过引导优惠进入？',
+   d:{unit:'%',items:[
+     {l:'业余层（Tier 1）',v:82,c:'var(--navy)'},{l:'整体中位数',v:30,c:'var(--accent)'},{l:'头部表现者',v:8,c:'var(--amber)'}]},
+   tk:'整体中位数约 30%，但真正的故事是业余层应用（65%–99%）与头部表现者（0%–10%）之间的差距——随着应用规模化，对优惠的依赖急剧下降。',
+   bm:['约 30% = 行业中位数','高于 65% = 业余层区间，几乎所有付费用户都经由优惠进入','低于 10% = 头部表现者区间，优惠作用极小'],
+   so:['Tier 1 与 Tier 5 之间在多数品类相差约 60–90 个百分点，呈异常清晰的反向模式','游戏的「业余到头部」差距是数据集中最极端的（约 99 个百分点）','媒体娱乐与照片视频即使在高层级也维持较高的优惠占比']},
+
+  {kind:'voice',a:'Vahe Bagdasaryan',r:'Tangent 创始人兼 CEO',tag:'专家评论 · 优惠正成为变现基础设施',
+   q:'「订阅变现最重要的转变之一，是引导与促销优惠正从临时增长手段变成结构化的营收杠杆。虽然只有 9.3% 的应用使用促销优惠，但对使用者而言影响显著；约 30% 的新订阅者经由引导折扣进入（中位数）。引导优惠的结构正在演变：付费引导优惠（如首月 $0.99，之后自动续费为全价年订阅）正在取代免费试用——它们创造承诺、减少试用滥用、改善现金流，且转化质量往往更高。引导与促销优惠不再是可选的优化，而正成为订阅策略的结构性组成部分。」'},
+
+  {ty:'bars',t:'按品类划分的引导优惠折扣力度（中位数）',te:'Distribution of intro-offer discount levels by category',
+   q:'引导优惠的折扣有多大？',
+   d:{unit:'%',items:[
+     {l:'工具',v:63},{l:'整体中位数',v:50.1,c:'var(--navy)'},{l:'游戏 / 健康健身',v:47}]},
+   tk:'行业牢牢锚定在 5 折，折扣中位数为 −50.1%，各品类聚集得惊人地紧——尽管工具拉得最深（−63%）。',
+   bm:['接近 −50% = 所有品类的中位数','比 −33% 浅 = 头部四分位（折扣最少）','比 −79% 深 = 最差四分位（折扣最重）','最浅中位数：游戏与健康健身，−47%'],
+   so:['工具是异类，中位数 −63%，比整体中位数深约 16 个百分点','商业的四分位距最宽（约 54 个百分点跨度），游戏最窄','最浅（−47%）与最深（−63%）品类中位数仅相差 16 个百分点，一致性异常']},
+ ],
+ kt:{pts:[
+  '促销优惠是例外而非常态：只有 9.3% 的应用使用优惠（健康健身 14.0% 最高，游戏 3.6% 最低），超过 90% 的应用完全不用促销定价。',
+  '严重依赖引导优惠是低层级表现的信号：新付费用户经由引导优惠的整体中位数约 30%，业余层常达 65%–99%，头部表现者聚集在 0%–10%。',
+  '−50% 折扣实际上是行业标准：引导折扣中位数 −50.1%，聚集极紧（多数品类在 ±3 个百分点内）。',
+  '两套餐是默认结构：多数品类 41%–60% 的付费墙展示两个套餐；购物是最明显的异类，40% 为单套餐。',
+  'UI 实验有限：高亮定价出现在 74.5% 的付费墙、免费试用文案 54%，倒计时器（1.4%）与进度条（0.2%）几乎不存在。'],
+  sum:'各品类的促销机制与付费墙设计遵循一致模式：多数应用不用引导优惠，多数付费墙默认两套餐，年定价主导展示，UI 模式出奇标准化。变化存在，尤其按表现层级与品类，但重心很紧。如果你在为自己的付费墙做基准对标，「中位体验」可能比你想象的更简单。'}
+},
+{
+ id:'c6',num:'06',t:'留存与账单健康',te:'Retention and Billing Health',
+ intro:'跨越各计费周期，早期留存依然结构性强劲——但同比压缩可见，尤其在年套餐上。第 1 次续订仍是关键拐点。套餐周期与品类对留存的影响远大于价位与接入模式。',
+ sec:[
+  {ty:'groups',t:'按品类划分的周/月套餐 6 个月留存',te:'Retention of weekly and monthly plans 6 months in',
+   q:'多少订阅者会留存 6 个月以上？',
+   d:{unit:'%',series:['周套餐','月套餐'],items:[
+     {l:'商业',v:[26,40]},{l:'整体区间',v:[10,20]},{l:'社交与生活方式',v:[11,24]}]},
+   tk:'月套餐的留存比周套餐好 2–5 倍：中位数 14%–26%（月）vs 3%–6%（周）。',
+   bm:['周套餐：中位数 5%–15%，头部四分位 7%–10%','月套餐：中位数 14%–26%，头部四分位 30%–50%','商业品类领先（26% 周 / 40% 月）；社交与生活方式落后（11%/24%）'],
+   so:['月套餐普遍比周套餐好 15%–25%','月套餐四分位之间的跨度明显大于周套餐']},
+
+  {ty:'bars',t:'按套餐周期划分的第 1 年留存订阅者',te:'Retained subscribers after 1 year, by plan duration',
+   q:'多少订阅者会留存 12 个月以上？（中位数区间中点）',
+   d:{unit:'%',items:[
+     {l:'年套餐',v:30},{l:'月套餐',v:10,c:'var(--navy)'},{l:'周套餐',v:1.5,c:'var(--amber)'}]},
+   tk:'年套餐取得显著更高的第 1 年留存：中位数 20%–40%（年）vs 6%–14%（月）和 1%–2%（周）。',
+   bm:['周套餐 Y1：中位数 1%–2%，基本上全部流失','月套餐 Y1：中位数 6%–14%，头部四分位 11%–25%','年套餐 Y1：中位数 20%–40%，头部四分位 32%–59%','旅行领跑年套餐（39%）；生产力落后（23%）'],
+   so:['周套餐用户大量流失——LTV 完全依赖早期变现','旅行的年套餐 vs 周套餐（39% vs 9%）是 4 倍乘数']},
+
+  {ty:'groups',t:'第 1 年留存：2023 群组 vs 2024 群组',te:'Year 1 retention 2023 vs 2024, by plan duration',
+   q:'2025 年的 Y1 留存相比 2024 年有何变化？',
+   d:{unit:'%',series:['2023 群组','2024 群组'],items:[
+     {l:'年套餐',v:[31,28]},{l:'月套餐',v:[10,8]},{l:'周套餐',v:[1.7,1.2]}]},
+   tk:'从 2023 群组到 2024 群组，留存全面小幅下降。',
+   bm:['年套餐：31% → 28% 中位数（−3%）','月套餐：10% → 8% 中位数（−2%）','周套餐：1.7% → 1.2%（−0.5%）'],
+   so:['留存的窄幅收缩值得留意，但在如此小的百分比下，很可能只是噪声']},
+
+  {ty:'bars',t:'按价位划分的第 1 年留存（年套餐）',te:'Retained subscribers after 1 year, by pricepoint (yearly)',
+   q:'定价层级是否影响 Y1 留存？',
+   d:{unit:'%',items:[
+     {l:'低价位',v:36},{l:'中价位',v:26},{l:'高价位',v:23}]},
+   tk:'低价位应用的年套餐留存更好：36%（低）vs 26%（中）和 23%（高）。在更短的周期上差距收窄。',
+   bm:['低价位年套餐：36% 中位数，头部四分位 53%','中价位年套餐：26% 中位数，头部四分位 41%','高价位年套餐：23% 中位数，头部四分位 34%'],
+   so:['低价位比中价位高 10–13%、比高价位高 13–20%','高价位的年套餐分布最紧（15%–49%）：可预测但留存更低','周套餐无论价位都一致地差（中位数 <3%）']},
+
+  {ty:'bars',t:'按接入方式划分的第 1 年留存（年套餐）',te:'Retained subscribers after 1 year, by access method',
+   q:'免费增值 vs 硬付费墙是否影响 Y1 留存？',
+   d:{unit:'%',items:[
+     {l:'免费增值（年）',v:28},{l:'硬付费墙（年）',v:27}]},
+   tk:'没有实质差别：免费增值年套餐 28% vs 硬付费墙 27% 中位数。',
+   bm:['免费增值年套餐：28% 中位数，区间 17%–58%','硬付费墙年套餐：27% 中位数，区间 17%–54%','月套餐：8%（免费增值）vs 9%（硬付费墙）；周套餐：两者均约 1%–2%'],
+   so:['接入方式不是留存的差异化因素，1% 差距是噪声','硬付费墙并不创造更黏的用户，尽管它筛掉了更高意愿的用户','启示：接入方式是转化选择，而非留存策略']},
+
+  {kind:'voice',a:'Alice Muir Kocourková',r:'独立增长与订阅顾问',tag:'专家评论 · 第 1 次续订决定成败',
+   q:'「年套餐到第 1 年的留存比周套餐好 3–10 倍，不是因为用户天生更忠诚，而是更高的预付承诺筛选出了更强的需求。期望与价值交付之间最清晰的断裂发生在第 1 次续订：近一半的月订阅者和四分之三的年订阅者一次都没有续订。各周期在第 1 次到第 2 次续订之间留存跳升 18–30 个百分点——挺过第一个计费周期才是真正的拐点。因此最敏感的干预窗口是『续订 #1』。在 Y1 留存全线下滑的市场里，制胜策略不是更狠地设卡或换种收费方式，而是在第 1 次续订决定之前加速『价值到达时间』。」'},
+
+  {ty:'groups',t:'按品类划分的前 3 次周套餐续订',te:'First 3 weekly subscription renewals, by category',
+   q:'周套餐续订率如何跨计费周期演变？',
+   d:{unit:'%',series:['第 1 次','第 2 次','第 3 次'],items:[
+     {l:'多数品类区间',v:[46,71,79]},{l:'社交与生活方式',v:[35,67,78]},{l:'商业',v:[52,75,81]}]},
+   tk:'周套餐续订显著改善：第 1 次续订 35%–58%，跃升至第 2 次 67%–75%、第 3 次 77%–81%。',
+   bm:['第 1 次周续订：中位数 35%–58%','第 2 次周续订：中位数 67%–75%','第 3 次周续订：中位数 77%–81%','社交与生活方式各次续订都最低'],
+   so:['第 1→2 次的跃升（约 25–30%）是关键拐点；挺过第 1 周改变一切','到第 3 次续订，所有品类收敛（74%–91%），说明早期筛选起主导作用']},
+
+  {ty:'groups',t:'按品类划分的前 3 次月套餐续订',te:'First 3 monthly subscription renewals, by category',
+   q:'月套餐续订率如何跨计费周期演变？',
+   d:{unit:'%',series:['第 1 次','第 2 次','第 3 次'],items:[
+     {l:'多数品类区间',v:[57,71,78]},{l:'社交与生活方式',v:[42,65,73]},{l:'商业',v:[61,77,82]}]},
+   tk:'月套餐遵循与周套餐相似的模式：第 1 次续订 53%–61%，改善到第 2 次 65%–77%、第 3 次 73%–82%。',
+   bm:['第 1 次月续订：中位数 53%–61%','第 2 次月续订：中位数 65%–77%','第 3 次月续订：中位数 73%–82%','社交与生活方式第 1 次最低（42%）；商业领先（61%）'],
+   so:['社交与生活方式：早期最弱（42%）但成熟度强（到第 3 次达 73%）','商业分布最紧，每月整体留存更高']},
+
+  {ty:'groups',t:'按品类划分的前 3 次年套餐续订',te:'First 3 annual subscription renewals, by category',
+   q:'年套餐续订率如何跨计费周期演变？',
+   d:{unit:'%',series:['第 1 次','第 2 次','第 3 次'],items:[
+     {l:'多数品类区间',v:[31,54,63]},{l:'生产力',v:[23,44,56]},{l:'商业',v:[40,64,70]}]},
+   tk:'年套餐起点更低，但会建立忠诚度：第 1 次续订 24%–47%，攀升到第 2 次 52%–70%、第 3 次 60%–79%。',
+   bm:['第 1 次年续订：中位数 23%–40%','第 2 次年续订：中位数 44%–64%','第 3 次年续订：中位数 56%–70%','生产力第 1 次最低（23%）；商业领先（40%）'],
+   so:['年套餐第 1 次续订低于周/月——12 个月窗口创造了更多流失机会','幸存者到第 3 次续订时留存率高得多（60%–79%）']},
+
+  {ty:'groups',t:'按地区划分的中位续订率（第 1 次续订）',te:'Median subscription renewal rates, by geography',
+   q:'续订率随地区与订阅周期如何变化？',
+   d:{unit:'%',series:['周 · 第 1 次','月 · 第 1 次','年 · 第 1 次'],items:[
+     {l:'北美',v:[55,55,26]},{l:'西欧',v:[42,55,28]},{l:'拉美',v:[44,50,24]},{l:'IN/SEA',v:[37,46,22]}]},
+   tk:'北美与亚太领跑早期续订。IN/SEA 在第 1 次续订上落后 10–15%，但到第 3 次续订时各地区普遍收敛。',
+   bm:['周套餐第 1 次续订：北美 55%、西欧 42%、IN/SEA 37%、拉美 44%','月套餐第 1 次续订：北美 55%、西欧 55%、IN/SEA 46%','年套餐第 1 次续订：北美 26%、西欧 28%、IN/SEA 22%','到第 3 次续订，所有地区都在 5%–10% 之内'],
+   so:['IN/SEA 第 1 次周续订（37%）比北美低 13%','到第 3 次续订的收敛说明优质用户处处都有，只是初期更难找到','地区差距在周套餐上最大，年套餐上最小']},
+
+  {ty:'groups',t:'按价位划分的中位续订率（第 1 次续订）',te:'Median subscription renewal rates, by pricepoint',
+   q:'续订率随定价层级与订阅周期如何变化？',
+   d:{unit:'%',series:['周 · 第 1 次','月 · 第 1 次','年 · 第 1 次'],items:[
+     {l:'低价位',v:[51,60,37]},{l:'中价位',v:[46,55,27]},{l:'高价位',v:[45,51,24]}]},
+   tk:'低价位应用第 1 次续订更好，但到第 3 次续订差距明显收窄。差距在年套餐上更明显。',
+   bm:['周套餐第 1 次：低 51%、中 46%、高 45%','月套餐第 1 次：低 60%、中 55%、高 51%','年套餐第 1 次：低 37%、中 27%、高 24%','第 3 次续订各层级收敛至 68%–81%'],
+   so:['价格影响在年套餐上最大：低价位 37% vs 高价位 24%','高价位早期流失更多，但幸存者留存相当，第 3 次续订持平','月套餐价格敏感度最小（51%–60% 区间）']},
+
+  {ty:'bars',t:'按品类与套餐周期划分的活跃续订率（整体）',te:'Active renewal rate, by category and plan duration',
+   q:'活跃续订率按品类与套餐周期如何比较？',
+   d:{unit:'%',items:[
+     {l:'年套餐（整体）',v:83.4},{l:'月套餐（整体）',v:39.2,c:'var(--navy)'},{l:'周套餐（整体）',v:18.7,c:'var(--amber)'}]},
+   tk:'年套餐整体续订率 83.4%——是周套餐（18.7%）的 4 倍多、月套餐（39.2%）的约 2 倍。每个品类的年套餐留存都明显跑赢更短周期。',
+   bm:['周套餐：整体 18.7%；高于 25% 为头部','月套餐：整体 39.2%；低于 35% 信号留存疲弱','年套餐：整体 83.4%；高于 85% 为最强区间'],
+   so:['健康健身（86.4%）与生产力（85.6%）领跑年套餐留存，均高于 85%','生产力月套餐留存（28.2%）明显落后——比 39.2% 基准低 11 个百分点','每个品类都呈现「年 > 月 > 周」']},
+
+  {ty:'bars',t:'按品类划分的退款率',te:'Refund rate, by app category',
+   q:'各品类的典型退款率是多少？',
+   d:{unit:'%',items:[
+     {l:'生产力',v:4.7},{l:'多数品类',v:3.5,c:'var(--navy)'},{l:'旅行',v:2.5}]},
+   tk:'生产力以 4.7% 的退款率中位数领先，而旅行应用的退款最低（2.5%），各品类跨度 2.2 个百分点。',
+   bm:['多数品类聚集在 3%–4% 退款率','异常应用可达 9%–18% 退款率'],
+   so:['生产力、商业、照片与视频较高的退款率（含较高 P75 与异常值），可能反映这类用户更熟悉商店的退款流程','旅行与游戏的中位数较低，四分位跨度也更紧']},
+
+  {ty:'bars',t:'按地区划分的退款率',te:'Refund rate, by geography',
+   q:'地区退款率存在多大方差？',
+   d:{unit:'%',items:[
+     {l:'IN/SEA',v:7.7},{l:'北美',v:3.4}]},
+   tk:'IN/SEA 以 7.7% 的退款率中位数领先；北美明显更低，为 3.4%。',
+   bm:['亚太、IN/SEA、拉美、MEA 的异常退款率达到 30% 量级','所有地区 P25–P75 区间为 2%–8%'],
+   so:['北美分布最紧（3.4% 中位数，14.2% 上限）——最可预测的市场','新兴市场（亚太、拉美、IN/SEA）方差最宽——结果高度依赖具体应用']},
+
+  {ty:'bars',t:'按价位划分的退款率',te:'Refund rate, by pricepoint',
+   q:'定价层级是否影响退款率？',
+   d:{unit:'%',items:[
+     {l:'高价位',v:4.5},{l:'中价位',v:3.9},{l:'低价位',v:2.7}]},
+   tk:'价格上涨确实与更高退款率相关（从低价到高价增加 2.2 个百分点）。',
+   bm:['低价位中位数：2.7%','中价位中位数：3.9%','高价位中位数：4.5%','各层级异常退款率：11%–16%'],
+   so:['价格越高 = 退款率越高：每升一档中位数约加 1%','高价位应用分布最宽，低价位最紧','退款达 16% 的高端应用可能代表定价过高的订阅']},
+
+  {ty:'stack',t:'按应用商店划分的取消原因',te:'Cancellation reasons, by app store',
+   q:'订阅在各平台上为何结束？',
+   d:{unit:'%',legend:['主动退订','计费失败','其他（开发者发起/调价/暂停）'],items:[
+     {l:'App Store',v:[82.9,15.2,1.9]},{l:'Google Play',v:[66.3,32.2,1.5]}]},
+   tk:'计费错误占 Google Play 取消的 32.2%，而 App Store 仅 15.2%——超过 2 倍的差距。',
+   bm:['App Store：82.9% 主动退订，15.2% 计费错误','Google Play：66.3% 主动退订，32.2% 计费错误','开发者发起、调价、暂停在两个平台各占 ≤0.5%'],
+   so:['主动退订在两个平台都主导，App Store 尤甚（82.9% vs Play 66.3%）','计费错误在 Google Play 结构性更高——比 iOS 高 17 个百分点','平台的主要差异不是退订行为，而是计费可靠性']},
+
+  {ty:'bars',t:'Google Play 流失调查回答（按原因占比）',te:'Google Play churn survey answers',
+   q:'用户为何取消订阅？',
+   d:{unit:'%',items:[
+     {l:'成本相关',v:35,c:'var(--accent)'},{l:'使用不足',v:33,c:'var(--navy)'},{l:'技术问题',v:5,c:'var(--amber)'}],max:45},
+   tk:'价格与使用不足是主导原因，但因品类而异。',
+   bm:['「成本相关」流失原因在所有品类为 25%–45%','「使用不足」流失原因在所有品类为 26%–40%','技术问题通常不是主因，多数品类为 3%–7%'],
+   so:['生产力似乎最价格敏感（或应用定价过高），「成本相关」达 44%','旅行的「使用不足」最高——或反映旅行类应用更短期的使用场景']},
+
+  {ty:'bars',t:'年订阅的取消时间线',te:'Cancellation timeline for annual subscriptions',
+   q:'年订阅者在第 1 年的哪个时点取消？',
+   d:{unit:'%',items:[
+     {l:'第 1 个月',v:35},{l:'第 12 个月（续订前）',v:11,c:'var(--navy)'},{l:'第 2 个月',v:9,c:'var(--amber)'},{l:'第 3–11 月（每月）',v:5,c:'#6E9B86'}]},
+   tk:'第 1 个月占全部年订阅取消的 35%，到年中衰减至约 5%，随后在第 12 个月回升（11%）。',
+   bm:['第 1 个月：占年订阅取消的 23%–50%（各品类差异大）','第 2 个月：8%–10%；第 3–11 月：各 3%–7%','第 12 个月（续订前）：各品类 9%–14%'],
+   so:['购物第 1 个月的取消占比（约 50%）比教育（约 30%）高约 20%','第 12 个月的回升是普遍现象；所有品类都呈现 9%–14%']},
+ ],
+ kt:{pts:[
+  '年套餐驱动 LTV，但在下滑：年套餐 Y1 留存中位数 28%（从 31% 下降），周套餐约 1%、月套餐 8%。',
+  '续订曲线在第 1 个周期后变陡：周套餐第 1 次续订约 35%–54%，跃升至第 2 次 68%–81%。第 1 次续订仍是关键拐点。',
+  '周期的影响大于定价与接入模式：低/中/高价位年套餐 Y1 留存中位数分别为 36%、26%、23%；免费增值（28%）与硬付费墙（27%）几乎一致。',
+  '品类离散度很宽：旅行年套餐留存约 39%，社交与生活方式约 25%。媒体娱乐方差最宽（约 37%–68%）。',
+  '退款与账单健康更多由平台与地区决定：Google Play 计费错误（32.2%）是 App Store（15.2%）的两倍多；退款中位数在各价位/接入模式约为 3%–5%。'],
+  sum:'跨各计费周期，早期留存依然结构性强劲——但同比压缩可见，尤其在年套餐上。更大的信号是：Y1 留存相比上一周期下降了。年套餐中位数从 31% 降至 28%（−3 个百分点），月套餐从 10% 降至 8%。年套餐仍锚定 LTV，但软化也在那里最明显。'}
+},
+{
+ id:'c7',num:'07',t:'重新激活与流失后行为',te:'Reactivation and Post-churn Behavior',
+ intro:'重新激活意义重大，但高度依赖套餐。全球范围内，月套餐的重新激活率在各地区为 18%–24%，而周套餐聚集在 7%–10%，年套餐低得多（4%–6%）。一旦年订阅者离开，一年内极少回归。',
+ sec:[
+  {ty:'bars',t:'按品类划分的一年内重新激活率',te:'Reactivation rate within 1 year, by app category',
+   q:'流失的订阅者多久会重新激活一次？',
+   d:{unit:'%',items:[
+     {l:'生产力（月）',v:36},{l:'月套餐（整体）',v:20,c:'var(--navy)'},{l:'购物（周）',v:16},
+     {l:'周套餐（整体）',v:9,c:'var(--amber)'},{l:'年套餐（整体）',v:5,c:'#6E9B86'}]},
+   tk:'月套餐流失者整体以 20% 重新激活；周套餐 9%，年套餐仅 5%——更短的承诺让赢回更容易。生产力应用（多为 AI 应用）的重新激活率极高。',
+   bm:['周套餐重新激活：各品类 3%–16%','月套餐重新激活：各品类 6%–36%','年套餐重新激活：各品类 3%–8%'],
+   so:['生产力 36% 的月套餐重新激活极为突出，是 SaaS「需要时再回来」的行为','购物周套餐重新激活（16%）是其年套餐率（3%）的 5 倍，体现交易型、季节性使用','旅行周套餐最低（3.4%）但年套餐强（8%）：用户为下一次大旅行而回归','游戏流失者很少回归（各周期 6%–8%）：一旦失去，永远失去']},
+
+  {kind:'voice',a:'Dan Layfield',r:'Subscription Index 创始人',tag:'专家评论 · 何时重新激活',
+   q:'「最擅长赢回策略的产品，服务的是用户生活中会反复出现的问题。想想约会应用——你在恋爱时取消，分手后回来。健身、娱乐，以及任何需求呈周期性的品类都有同样的模式。赢得重新激活的品牌不是在优化营销活动——它们交付了优秀的产品，在取消后通过附加价值维持了关系，并让回归毫无摩擦。让用户暂停而不是取消，别让他们为了回来还得翻出信用卡。」'},
+
+  {ty:'bars',t:'按地区划分的一年内重新激活率（月套餐）',te:'Reactivation rate within 1 year, by geography (monthly)',
+   q:'用户所在地是否影响重新激活率？',
+   d:{unit:'%',items:[
+     {l:'亚太',v:24},{l:'北美',v:18}]},
+   tk:'月套餐（常由 AI 应用领跑）在每个地区都一致地驱动最高的重新激活，且区间相对紧凑（18.0%–23.9%），而年套餐紧紧聚集在约 5%。',
+   bm:['周套餐：各地区 7%–10%','月套餐：各地区 18%–24%','年套餐：各地区 5%–6%'],
+   so:['地区方差出奇地窄；重新激活行为比获客或留存更具普遍性','亚太 24% 的月套餐 + 最低的年套餐（5%）暗示更高的流失容忍度换取灵活性','北美 18% 的月套餐是全球地板：美国用户对取消更果断/更彻底','年套餐重新激活全球收敛（4.9%–5.9%）——无论地区如何，流失的年订阅者很少回归']},
+
+  {ty:'bars',t:'按价位划分的一年内重新激活率（月套餐）',te:'Reactivation rate within 1 year, by pricepoint (monthly)',
+   q:'定价层级是否影响用户重新激活的可能性？',
+   d:{unit:'%',items:[
+     {l:'高价位（月）',v:28.9},{l:'低价位（月）',v:15.4},{l:'中价位（月）',v:12.4}]},
+   tk:'月订阅者最有可能回归。高价位应用在月套餐上的赢回最强。',
+   bm:['周套餐：各价位层级 8%–9%','月套餐：各层级 12%–29%','年套餐：各层级 4%–6%'],
+   so:['高价位月套餐（28.9%）vs 年套餐（4.4%）是最宽的差距','低价位应用的重新激活最均衡（8%/15%/6%）：价格不是回归的摩擦','中价位月套餐（12.4%）两头不讨好，可能是「卡在中间」的价值认知问题','高价位年套餐流失者（4.4%）真正流失了：他们做了深思熟虑的决定，不会回头']},
+ ],
+ kt:{pts:[
+  '月套餐主导重新激活：每个地区月套餐重新激活（18%–24%）都明显超过周套餐（7%–10%）和年套餐（4%–6%）。',
+  '品类方差极端：月套餐重新激活在某些品类低至 6%，在生产力高达 36.1%。购物周套餐重新激活达 15.7%。',
+  '亚太领先，北美落后：亚太月套餐重新激活 24%，北美 18%——暗示成熟市场的取消更具终结性。',
+  '高价位月套餐赢回最佳：高价位月订阅以 28.9% 重新激活，而低价位 15.4%、中价位 12.4%。',
+  '年套餐流失基本是永久的：无论按地区（4.9%–5.9%）还是价位（4.4%–5.6%），年套餐重新激活都一致地低。'],
+  sum:'重新激活意义重大，但高度依赖套餐。品类跨度很宽：月套餐重新激活按垂直领域为 6%–36%。地区同样重要：亚太领跑月套餐重新激活（24%），北美落后（18%）。整体而言，重新激活基准受套餐组合、地区和价位带的剧烈影响。'}
+},
+{
+ id:'c8',num:'08',t:'分类、细分与地区',te:'Categories, Segments, and Regions',
+ intro:'本章对比三组关键细分：Apple vs Google、原生 vs 跨平台框架、AI vs 非 AI 应用。整体结论：App Store 在变现上保持可测量的优势但差距随漏斗深入而收窄；框架选择对结果的影响小于执行；AI 驱动更强的早期变现，但维持价值仍是挑战。',
+ sec:[
+  {ty:'groups',t:'按商店与地区划分的 D60 RPI',te:'Day 60 RPI, by store and geography',
+   q:'各地区在两个商店上的 D60 营收表现如何？',
+   d:{unit:'$',series:['App Store','Google Play'],items:[
+     {l:'全球中位数',v:[0.42,0.16]},{l:'北美',v:[0.65,0.26]},{l:'IN/SEA',v:[0.15,0.04]}]},
+   tk:'App Store 全球的 D60 RPI 高出 2.6 倍，中位数 $0.42 对 Google Play 的 $0.16。两个商店上北美都领先，IN/SEA 都落后。',
+   bm:['全球中位数：App Store $0.42，Google Play $0.16','北美最高：iOS $0.65，Android $0.26','IN/SEA 最低：iOS $0.15，Android $0.04'],
+   so:['iOS 溢价在所有 7 个地区无一例外地成立','北美差距最宽，中位数 2.5 倍比率','北美头部 iOS 达 $1.47，几乎是其 Android 对应值的 6 倍']},
+
+  {ty:'groups',t:'按商店与地区划分的第 1 年每付费用户 RLTV',te:'RLTV per payer after 1 year, by store and geography',
+   q:'App Store 的优势在长期付费用户价值中是否持续？',
+   d:{unit:'$',series:['App Store','Google Play'],items:[
+     {l:'全球中位数',v:[23.38,21.62]},{l:'西欧',v:[26.47,27.08]},{l:'IN/SEA',v:[17.46,11.52]}]},
+   tk:'第 1 年 RLTV 在两个商店间大体收敛。全球 App Store 中位数 $23.38 vs Google Play $21.62——约 8% 差距。相比 D60 时的约 2.6 倍差距，这是急剧压缩。',
+   bm:['全球中位数：App Store $23.38，Google Play $21.62','西欧两个商店领先：$27.08（Google Play）和 $26.47（iOS）','IN/SEA 中位数最低：$17.46（iOS）、$11.52（Google Play）'],
+   so:['ROW 接近持平：$19.66 vs $19.32','北美与亚太的头部 Android 付费用户超过 iOS（分别 $85.70 和 $77.03）','西欧 Google Play 中位数略超 iOS，逆转了 D60 时的早期 iOS 优势']},
+
+  {ty:'bars',t:'按地区划分的平台营收占比（>80% 来自 App Store 的项目）',te:'Platform revenue split, by geography',
+   q:'各地区中来自 App Store 与 Google Play 的营收占比如何？',
+   d:{unit:'%',items:[
+     {l:'北美',v:75.1},{l:'MEA',v:70.3},{l:'IN/SEA',v:66,c:'var(--navy)'}]},
+   tk:'在每个地区，66%–75% 的项目超过 80% 的营收来自 App Store。北美最集中于 iOS（75.1%），IN/SEA 与拉美最不集中——但仍约有 66% 的项目严重偏向 iOS。',
+   bm:['iOS 营收占比 >80%：依地区为 66%–75% 的项目','偏 Android 项目（iOS 占比 <50%）：各地区 11%–17%','70%–80% iOS 这一档很薄：约 2%–4% 的项目'],
+   so:['二元分布：应用很少在两个平台间均分，多数依赖 iOS','IN/SEA 与拉美偏 Android 份额最高（约 17%），但 iOS 整体仍主导','MEA 更像北美而非其他新兴市场，70.3% 的项目 >80% 营收来自 iOS']},
+
+  {ty:'groups',t:'按商店与品类划分的「试用→付费」转化',te:'Trial conversion-to-paid, by store and category',
+   q:'商店差距在试用到付费转化中是否持续？',
+   d:{unit:'%',series:['App Store','Google Play'],items:[
+     {l:'全品类中位数',v:[32.0,32.5]},{l:'旅行',v:[39.7,53.0]},{l:'游戏',v:[27.3,29]}]},
+   tk:'试用转化几乎一致：App Store 32.6% vs Google Play 32.5% 中位数。漏斗早期看到的 iOS 变现溢价在试用阶段消失了。',
+   bm:['全品类中位数：iOS 32.0% vs Google Play 32.5%','旅行整体领先，iOS 中位数 39.7%、Google Play 53.0%','游戏在 iOS 最低 27.3%，照片与视频在 Google Play 最低 17.1%'],
+   so:['考虑到下载到付费有 2.9 倍的 iOS 优势，这种持平颇为惊人','在教育和旅行中，Android 在中位数上追平甚至超过 iOS','上层表现在各商店间高度聚集，多数品类封顶在 60%–70%']},
+
+  {ty:'groups',t:'按商店与品类划分的 D35「下载→付费」转化',te:'Day 35 download-to-paid conversion, by store and category',
+   q:'D35 转化率在品类与商店间如何比较？',
+   d:{unit:'%',series:['App Store','Google Play'],items:[
+     {l:'全品类中位数',v:[2.6,0.9]},{l:'健康健身',v:[3.5,1.2]},{l:'游戏',v:[1.3,0.4]}]},
+   tk:'App Store 的转化率约为 Google Play 的 2.9 倍（全球 2.6% vs 0.9% 中位数），且 iOS 优势在所示的每个品类都成立。',
+   bm:['全品类中位数：iOS 2.6% vs Google Play 0.9%','健康健身在 iOS 领先 3.5% 中位数，紧随教育（3.1%）、商业（3.0%）','游戏转化中位数最低，iOS 1.3%、Google Play 0.4%'],
+   so:['iOS 溢价在各品类中普遍存在：即便在游戏这类低转化垂直领域，iOS 也明显领先','品类跨度显著：iOS 转化中位数从 1.3%（游戏）到 3.5%（健康健身）','头部 iOS 应用在教育、健康健身可达 12%–14% 的转化']},
+
+  {ty:'bars',t:'按商店划分的优惠使用率（不使用优惠的项目占比）',te:'Offer usage, by store',
+   q:'优惠策略在 App Store 与 Google Play 间有何不同？',
+   d:{unit:'%',items:[
+     {l:'Google Play · 引导优惠',v:72.9},{l:'App Store · 优惠码',v:47.6},{l:'App Store · 引导优惠',v:41.2},
+     {l:'Google Play · 优惠码',v:27.1}]},
+   tk:'App Store 部署了更广的变现工具箱，而 Google Play 的使用高度集中在引导优惠上，未观察到推广或赢回优惠的使用。',
+   bm:['引导优惠：Google Play 72.9% vs App Store 41.2%','优惠码：App Store 47.6% vs Google Play 27.1%','推广与赢回优惠：iOS 上 8.6% 和 2.5%；Google Play 上观察到 0% 使用','不使用任何优惠：iOS 86.0%，Google Play 95.0%'],
+   so:['iOS 显示更多元的优惠使用——优惠码采用率甚至超过引导优惠','Google Play 的使用集中在引导优惠，其他机制采用率明显更低','许多项目根本没有用上这些工具']},
+
+  {ty:'groups',t:'按商店与套餐周期划分的前 3 次续订',te:'First 3 renewals, by store and plan duration',
+   q:'续订率在 App Store 与 Google Play 间是否不同？',
+   d:{unit:'%',series:['第 1 次','第 3 次'],items:[
+     {l:'周 · iOS',v:[47.7,80]},{l:'月 · Android',v:[57.6,80]},{l:'年 · Android',v:[49.0,64]}]},
+   tk:'商店优势在第 1 次续订时按周期翻转，但到第 3 次就消失：Google Play 在月（+3.5 个百分点）和年（+7.6 个百分点）的第 1 次续订上领先，iOS 在周套餐领先（+4.4 个百分点），随后到第 3 次续订全部收敛。',
+   bm:['第 1 次续订：周 iOS 47.7%，月 Android 57.6%，年 Android 49.0%','第 3 次续订：周/月在两个商店收敛至约 78%–81%；年套餐约 64%'],
+   so:['最大的早期差距是年套餐第 1 次续订，Android 领先 7.6 个百分点','周套餐是唯一 iOS 在第 1 次续订领先的周期','到第 3 次续订，商店差异基本消失，长期留存动态与平台无关']},
+
+  {kind:'voice',a:'Sebastian Röhl',r:'HabitKit 与 FocusKit 创作者',tag:'专家评论 · 框架不重要——直到它重要',
+   q:'「框架选择几乎不影响变现指标。真正的问题不是哪个框架转化更好，而是哪个能让你构建用户真正想要的东西。我用 Flutter 做了 HabitKit，第一天就上线 iOS 和 Android——『一套代码、两个平台』完美奏效，直到用户开始要桌面小组件、锁屏小组件、iCloud 同步。突然我得维护三套代码。我的营收占比从 50-50 变成 75-25 偏向 iOS，而且差距在扩大——不是因为 Flutter 变现更差，而是原生功能成了留存和付费意愿的差异化因素。选择能让你做出最好产品的框架，营收会跟上来。」'},
+
+  {ty:'bars',t:'按开发框架划分的 D35「下载→付费」转化',te:'Day 35 download-to-paid, by framework',
+   q:'开发框架是否影响下载到付费转化？',
+   d:{unit:'%',items:[
+     {l:'React Native',v:2.5},{l:'原生 Native',v:2.0},{l:'Flutter',v:1.8}]},
+   tk:'React Native 显示最高的中位转化 2.5%——比原生（2.0%）高 25%、比 Flutter（1.8%）高约 39%。但框架间的绝对差距相比框架内的方差很小。',
+   bm:['React Native 中位数：2.5%（上四分位约 5.7%）','原生中位数：2.0%（上四分位约 4.4%）','Flutter 中位数：1.8%（上四分位约 4.3%）'],
+   so:['框架内的方差（从低到高 10–14 倍）远超框架之间的差异','原生与 Flutter 的中位数几乎相同，说明跨平台在中位数上没有明显劣势','执行远比框架选择重要']},
+
+  {ty:'groups',t:'按开发框架划分的 D14 与 D60 RPI',te:'RPI by framework',
+   q:'框架选择如何影响每次安装营收？',
+   d:{unit:'$',series:['D14 RPI','D60 RPI'],items:[
+     {l:'React Native',v:[0.34,0.51]},{l:'原生 Native',v:[0.22,0.31]},{l:'Flutter',v:[0.19,0.29]}]},
+   tk:'React Native 在 D14（$0.34）和 D60（$0.51）都领先——D60 比原生高 65%、比 Flutter 高 76%。但框架内的离散度远大于框架间的中位数差距。',
+   bm:['React Native：D14 $0.34（上四分位 >$1.04），D60 $0.51（上四分位 >$1.50）','原生：D14 $0.22，D60 $0.31','Flutter：D14 $0.19，D60 $0.29'],
+   so:['原生与 Flutter 在中位数上变现几乎相同，无跨平台营收劣势','React Native 天花板最高，D60 上界达 $3.60 vs 原生 $1.71','框架内跨度（约 20–30 倍）远超中位数差距——执行比技术栈选择更重要']},
+
+  {ty:'bars',t:'按开发框架划分的第 1 年每付费用户 RLTV',te:'Year 1 RLTV per payer, by framework',
+   q:'框架选择是否影响长期付费用户价值？',
+   d:{unit:'$',items:[
+     {l:'React Native',v:31.78},{l:'Flutter',v:21.18},{l:'原生 Native',v:20.88}]},
+   tk:'React Native 应用产生明显更高的第 1 年 RLTV，中位数 $31.78，比原生和 Flutter（聚集在 $20–21）高约 50%–52%。',
+   bm:['React Native 中位数：$31.78；高于 $95 进入头部层','Flutter 中位数：$21.18；原生中位数：$20.88','原生、Flutter、其他框架紧密聚集在 $20–21'],
+   so:['原生、Flutter、其他框架紧密聚集，付费用户价值上无明显跨平台劣势','React Native 的天花板比原生高 50%+','框架内离散度仍超过中位数差异——但 React Native 在中点和顶端都一贯领先。注：Y1 留存在各框架间紧密聚集（年套餐 27%–30.6%），框架不影响长期留存']},
+
+  {ty:'bars',t:'按品类划分的 AI 应用占比',te:'Share of apps classified as AI-powered, by category',
+   q:'AI 应用的品类足迹有多大？',
+   d:{unit:'%',items:[
+     {l:'照片与视频',v:61.4},{l:'生产力',v:41.1},{l:'全品类均值',v:27.1,c:'var(--navy)'},
+     {l:'商业',v:19.1},{l:'旅行',v:12.3},{l:'游戏',v:6.2}]},
+   tk:'照片与视频、生产力远高于其他所有品类。整体上，每 4 个订阅应用中有 1 个由 AI 驱动。',
+   bm:['27.1%：全品类均值——以这个比率，某个领域里每 4 个应用就有 1 个 AI 驱动','40%+：在此水平 AI 应用接近多数地位——只有照片与视频和生产力达到这条线'],
+   so:['照片与视频 61.4% 是全品类均值的 2 倍多——最尖锐的异类','生产力 41.1% 是唯一另一个超过均值 10 个百分点以上的品类','游戏 6.2% 是低端异类，旅行（12.3%）与商业（19.1%）次低']},
+
+  {ty:'groups',t:'AI vs 非 AI：转化漏斗',te:'AI vs non-AI: funnel',
+   q:'AI 应用的转化比传统应用更好吗？',
+   d:{unit:'%',series:['AI 应用','非 AI 应用'],items:[
+     {l:'试用启动率',v:[8.5,5.6]},{l:'下载到付费转化',v:[2.4,2.0]}]},
+   tk:'AI 应用在中位数上以更高的比率启动试用：8.5% vs 非 AI 的 5.6%（+52%）；并且把下载转化为付费在中位数上好 20%（2.4% vs 2.0%）。',
+   bm:['试用启动：AI 中位数 8.5%（>15% 为头部四分位），非 AI 5.6%','下载到付费：AI 中位数 2.4%（>4.8% 为头部四分位），非 AI 2.0%','顶端：试用启动 AI 22.9% vs 非 AI 20.9%；下载到付费 AI 8.3% vs 非 AI 9.8%'],
+   so:['AI 优势在分布的中部最明显，头部表现者收敛','在下载到付费的顶端，非 AI 甚至略微超过 AI']},
+
+  {ty:'stack',t:'AI vs 非 AI：套餐组合（已售订阅占比）',te:'Plan mix, by AI vs. non-AI',
+   q:'AI 应用如何安排其订阅周期？',
+   d:{unit:'%',legend:['周','月','年'],items:[
+     {l:'AI 应用',v:[15,59.8,24]},{l:'非 AI 应用',v:[30.3,26.2,41.8]}]},
+   tk:'AI 应用压倒性地集中在月套餐（59.8% vs 非 AI 的 26.2%）。非 AI 应用更多分布在年套餐（41.8% vs 24%）和周套餐（30.3% vs 15%）。',
+   bm:['AI 组合：59.8% 月、24% 年、15.0% 周','非 AI 组合：41.8% 年、30.3% 周、26.2% 月','月套餐偏斜差距：偏向 AI +33.6 个百分点'],
+   so:['月套餐是 AI 的主导套餐（近 60%），但非 AI 仅 26.2%','非 AI 周套餐采用率（30.3%）约为 AI（15%）的 2 倍','非 AI 组合在各周期间均衡；AI 组合结构性地月套餐优先']},
+
+  {ty:'groups',t:'AI vs 非 AI：每付费用户 RLTV',te:'RLTV per payer, by AI vs. non-AI',
+   q:'AI 应用是否在更长周期内维持其营收溢价？',
+   d:{unit:'$',series:['AI 应用','非 AI 应用'],items:[
+     {l:'第 30 天 RLTV',v:[18.92,13.59]},{l:'第 1 年 RLTV',v:[30.16,21.37]}]},
+   tk:'AI 产生高 39% 的月 RLTV（$18.92 vs $13.59）；并维持 41% 的 Y1 RLTV 溢价（$30.16 vs $21.37）。',
+   bm:['第 30 天：AI 中位数 $18.92（>$29.65 为头部四分位），非 AI $13.59','第 1 年：AI 中位数 $30.16（>$49.26 为头部四分位），非 AI $21.37','两个细分的头部表现者都达到 $74–79（Y1）'],
+   so:['AI 溢价贯穿整个分布：Y1 的地板 AI $17 vs 非 AI $10','顶端收敛——两个细分的精英应用都封顶在 $75–80 附近']},
+
+  {ty:'groups',t:'AI vs 非 AI：12 个月留存与退款率',te:'AI vs non-AI: retention & refunds',
+   q:'AI 应用的留存与传统应用一样好吗？',
+   d:{unit:'%',series:['AI 应用','非 AI 应用'],items:[
+     {l:'年套餐 12 月留存',v:[21.1,30.7]},{l:'月套餐 12 月留存',v:[6.1,9.5]},
+     {l:'退款率',v:[4.2,3.5]}]},
+   tk:'AI 应用在所有订阅周期上的留存都更低，且退款率高 20%（4.2% vs 3.5%），方差更宽、天花板更高。',
+   bm:['周套餐留存：AI 1.2% vs 非 AI 1.7%','月套餐留存：AI 6.1% vs 非 AI 9.5%','年套餐留存：AI 21.1% vs 非 AI 30.7%','退款率：AI 4.2% vs 非 AI 3.5%'],
+   so:['最大差距在月套餐，非 AI 领先 3.4 个百分点','AI 的年套餐留存也明显落后（21.1% vs 30.7%）','AI 退款天花板更高：15.6% vs 非 AI 12.5%，暗示已实现营收波动更大']},
+
+  {kind:'voice',a:'Eric Crowley',r:'GP Bullhound 合伙人',tag:'专家评论 · 定义消费级 AI 时代的成功',
+   q:'「即便面对今天的海量选择（加上营销效率的提升），消费者仍默认选择品类领导者，结果这些公司的营收增速达到竞争对手的 3 倍以上（即便它们规模在扩大）。这些领导者持续整合新功能、Web 结账与新能力来取悦消费者、鼓励续订。围绕 ChatGPT/Claude 的担忧让我想起此前关于 Apple、Meta 或 Google 将抹掉消费科技公司的虚假恐惧。当投资者意识到 99% 的消费者不想花一个月去自己造应用、而宁愿花 100 美元立刻拥有它时，这种恐惧很快会消退。」'},
+ ],
+ kt:{pts:[
+  'Apple vs Google：App Store 在下载到付费转化（2.9% vs 2.6%）、早期 RPI（D60 $0.42 vs $0.23）和 Y1 RLTV（$23.38 vs $21.62）上领先；但试用到付费几乎持平（32.6% vs 32.5%），到第 3 次续订商店差异压缩到个位数百分点。',
+  'Apple vs Google：66%–75% 的应用 >80% 营收来自 App Store；别忘了 Google Play 的计费错误率是 App Store 的 2 倍。',
+  '原生 vs 跨平台：D35 转化（1.8%–2.5%）与年套餐留存（27%–31%）在各框架间紧密聚集；框架内方差常超过框架间差距——执行比技术栈更重要。',
+  '原生 vs 跨平台：唯一显著例外是 React Native 在营收指标的中位数上领先（D14 RPI $0.34、D60 $0.51、Y1 RLTV $31.78）。',
+  'AI vs 非 AI：27.1% 的应用由 AI 驱动（照片与视频高达 61.4%）；AI 试用到付费中位数好 52%，月 RLTV +39%、Y1 +41%。',
+  'AI vs 非 AI：但留存结构性更弱——12 个月留存在周（2.5% vs 3.4%）、月（6.1% vs 9.5%）、年（21.1% vs 30.7%）套餐上 AI 全面落后，退款率也更高。'],
+  sum:'三组细分给出的总结论一致：App Store 倾向于更早、以更高绝对水平变现，但长期留存机制在两个商店间大体相似；框架选择对转化、留存的影响小于团队执行，唯一例外是 React Native 在营收上领先；AI 不再小众，但「AI 能卖、却难留」——AI 驱动更强的早期变现，维持价值仍是核心挑战。'}
+},
+{
+ id:'c9',num:'09',t:'品类拆解',te:'Category Breakouts',
+ intro:'原报告为 11 个品类各做了详细拆解（每个品类含按地区、按价位的订阅组合、价位、试用启动率、试用到付费、D35 转化、到付费时间、D14/D60 RPI、第 1 年 RLTV、前 3 次续订、月订阅留存等图表）。以下复现各品类的关键要点与核心数字。',
+ sec:[
+  {ty:'bars',t:'商业（Business）',te:'Category breakout',
+   q:'图表包含：订阅组合 / 价位 / 试用启动率 / 试用到付费 / D35 转化 / 到付费时间 / D14·D60 RPI / 第 1 年 RLTV（按地区与价位）/ 前 3 次周续订与年续订 / 月订阅留存',
+   d:{unit:'$',items:[{l:'高价位 Y1 RLTV',v:68.95},{l:'低价位 Y1 RLTV',v:9.48}]},
+   tk:'商业应用前端转化中等，但经济性在安装后增强。D35 下载到付费中位数 2.7%；RPI 中位数从 D14 的 $0.63 增至 D60 的 $1.20。全球 Y1 RLTV 中位数 $32.16，北美领先 $39.15，西欧紧随 $33.07。',
+   bm:['北美漏斗叠加优势：试用启动率 7.2%，试用到付费 37.6%，约为 IN/SEA 的 2 倍','价位带驱动付费用户价值分化：高价位 RLTV 是低价位的 7 倍（$68.95 vs $9.48）'],
+   so:['周续订在第 1 次续订后增强：周续订中位数从第 1 次的 52.2% 升至第 3 次的 80.5%','第 0 天依然重要：多个地区约 40% 的付费转化发生在第 0 天','商业变现不在于量，而在于价值密度——强试用效率、定价能力、挺过第 1 次续订']},
+
+  {ty:'bars',t:'教育（Education）',te:'Category breakout',
+   q:'按地区的第 1 年每付费用户 RLTV 中位数',
+   d:{unit:'$',items:[{l:'北美',v:39.15},{l:'亚太',v:31.29},{l:'西欧',v:33.07},{l:'IN/SEA',v:18.30}]},
+   tk:'教育应用的中位转化与营收密度温和——但顶端有可观的上行空间。D35 下载到付费中位数依地区为 0.7%–2.7%。RPI 在安装后扩张（北美 $0.51→$0.69），但绝对水平相对受限。',
+   bm:['北美定义天花板：Y1 RLTV 中位数 $39.15，北美顶端分位达 $91.19','转化温和且地区差异大：D35 转化 IN/SEA 0.7% → 北美 2.7%','试用效率驱动分化：试用到付费 18.3%（IN/SEA）→ 37.4%（北美）'],
+   so:['年套餐主导销量：各地区年订阅占多数（北美 57.2%、西欧 57.8%）','离散度宽：教育并非结构性低价值——结果高度依赖执行']},
+
+  {ty:'bars',t:'游戏（Gaming）',te:'Category breakout',
+   q:'按价位划分的第 1 年每付费用户 RLTV 中位数',
+   d:{unit:'$',items:[{l:'高价位',v:68.99},{l:'中价位',v:26.41},{l:'低价位',v:9.48}]},
+   tk:'游戏应用变现快、严重依赖短订阅周期，并把价值集中在一小部分付费用户身上。D35 下载到付费率仅 0.7%，大量转化在安装后立即发生。',
+   bm:['转化前置且 D35 时很薄：D35 中位数 0.7%，多个地区约 40%+ 付费转化在第 0 天（IN/SEA 43%、北美 40%）','周订阅主导营收模式：周套餐占亚太订阅的 73.8%，北美/西欧/ROW 为 57%–60%'],
+   so:['价位带强烈区分付费用户价值：Y1 RLTV 从 $9.48（低）到 $26.41（中）到 $68.99（高），高价位最高值达 $130.39','地区驱动付费深度：Y1 RLTV 中位数 IN/SEA $18.30 → 北美 $39.15','游戏是高流失、前置型品类，定价定位与地区比几乎任何因素都更能塑造结果']},
+
+  {ty:'bars',t:'健康与健身（Health & Fitness）',te:'Category breakout',
+   q:'按价位划分的第 1 年每付费用户 RLTV 中位数',
+   d:{unit:'$',items:[{l:'高价位',v:68.95},{l:'中价位',v:26.41},{l:'低价位',v:9.48}]},
+   tk:'健康健身处于订阅表现的上层，但结果随地区与价位剧烈变化。D35 下载到付费中位数 0.7%（IN/SEA）至 2.7%（北美）。RPI 在 D14 与 D60 间显著扩张（北美 $0.51→$0.69）。',
+   bm:['北美在转化与价值上都领先：D35 中位数 2.7%，Y1 RLTV 中位数 $39.15','年套餐锚定品类：年订阅占销量 54.2%–58.4%','RPI 在 D14 后持续扩张：每个地区 D60 RPI 都超过 D14'],
+   so:['试用质量比试用量变化更大：试用启动率 2.9%（IN/SEA）–7.2%（北美），试用到付费 18.3%–37.0%','价位驱动 RLTV 分化：高价位 $68.95 vs 低价位 $9.48']},
+
+  {ty:'bars',t:'媒体与娱乐（Media & Entertainment）',te:'Category breakout',
+   q:'按价位划分的第 1 年每付费用户 RLTV 中位数',
+   d:{unit:'$',items:[{l:'高价位',v:56.63},{l:'低价位',v:10.12}]},
+   tk:'媒体娱乐应用在少数地区转化更早、变现更深。D35 下载到付费中位数 0.6%（IN/SEA）至 2.1%（北美）。RPI 在多数地区从 D14 到 D60 几乎翻倍。',
+   bm:['北美领跑全漏斗：试用启动率 4.9%、试用到付费 32.9%、D35 转化 2.1%、D60 RPI $0.37 均最高','西欧的变现像北美但套餐组合不同：Y1 RLTV $25.35 vs 北美 $23.44，周套餐占订阅 35.9%'],
+   so:['价位带驱动付费用户价值甚于地区：Y1 RLTV 从 $10.12（低）到 $56.63（高）','转化集中在早期：约 40%–50% 的付款发生在第 0 天','留存在第 1 次续订后稳定：周套餐第 1 次续订 45%–56%，第 2 次升至约 70%–79%']},
+
+  {ty:'bars',t:'照片与视频（Photo & Video）',te:'Category breakout',
+   q:'按价位划分的第 1 年每付费用户 RLTV 中位数',
+   d:{unit:'$',items:[{l:'高价位',v:36.60},{l:'中价位',v:23.53},{l:'低价位',v:12.12}]},
+   tk:'照片与视频应用在安装后有可观的变现扩张——但表现随地区与价位层级急剧变化。D35 下载到付费中位数 0.9%（IN/SEA）至 4.1%（北美）。D60 RPI 北美达 $0.62。',
+   bm:['北美设定变现天花板：D35 转化中位数 4.1%，D60 RPI $0.62，Y1 RLTV $23.50','西欧以最高中位数变现付费用户：Y1 RLTV $25.83，高于北美'],
+   so:['年套餐主导多数地区，通常占订阅 50%–57%','价位分化明显：Y1 RLTV 从 $12.12（低）到 $36.60（高），3 倍跨度','按接入方式：硬付费墙中位数 $30.63 vs 免费增值 $24.46，差距比价位差距更窄']},
+
+  {ty:'bars',t:'生产力（Productivity）',te:'Category breakout',
+   q:'按地区的第 1 年每付费用户 RLTV 中位数',
+   d:{unit:'$',items:[{l:'北美',v:24.89},{l:'西欧',v:24.63},{l:'IN/SEA',v:16.63}]},
+   tk:'生产力变现按地区分层。北美在试用参与、试用到付费、D35 下载到付费转化（3.4% 中位数）和 Y1 RLTV（$24.89 中位数）上全面领先。',
+   bm:['北美领跑全漏斗：试用启动 7.7%、试用到付费 31.7%、D35 转化 3.4%、Y1 RLTV $24.89 均最高','IN/SEA 在付费转化与 LTV 上低于指数：D35 转化 1.0% 中位数，Y1 RLTV $16.63'],
+   so:['RPI 在安装后增长但幅度温和（北美 $0.44→$0.59）','月套餐全球主导：月订阅占销量约 66%–87%（MEA 87.0%，IN/SEA 83.7%）','转化高度前置：各地区约 70%+ 的付费转化在第 0 天']},
+
+  {ty:'bars',t:'购物（Shopping）',te:'Category breakout',
+   q:'按价位划分的第 1 年每付费用户 RLTV 中位数',
+   d:{unit:'$',items:[{l:'高价位',v:51.59},{l:'低价位',v:11.34}]},
+   tk:'购物应用顶端漏斗转化温和，但按地区与价位有可观离散度。D35 下载到付费中位数 0.9%（ROW）至 3.4%（北美）。RPI 在 D14 与 D60 间明显扩张。',
+   bm:['北美全漏斗领先：D35 转化 3.4%、D60 RPI $0.59、Y1 RLTV $24.89 均最高','RPI 在 D14 后明显扩张：每个地区 D60 中位数都高于 D14'],
+   so:['价位带驱动 LTV 甚于接入方式：Y1 RLTV 从 $11.34（低）到 $51.59（高）；免费增值 $24.79 vs 硬付费墙 $36.25 差距更小','月套餐主导（75%–87%），但周套餐在拉美（12.3%）和北美（14.0%）有意义','转化高度前置：各地区约 70%–80% 的付款在第 0 天']},
+
+  {ty:'bars',t:'社交与生活方式（Social & Lifestyle）',te:'Category breakout',
+   q:'按价位划分的第 1 年每付费用户 RLTV 中位数',
+   d:{unit:'$',items:[{l:'高价位',v:51.58},{l:'低价位',v:11.34}]},
+   tk:'社交与生活方式的变现高度依赖地区。转化率、定价组合、RPI 与付费用户 LTV 都随地区显著变化，且中位数与上四分位之间跨度很宽。',
+   bm:['北美几乎领跑每个营收指标：Y1 RLTV $24.89，D60 RPI $0.59 明显领先','试用行为的变化大于顶线转化：试用启动率 3.2%（IN/SEA）–7.7%（北美），试用到付费 14.0%–31.7%'],
+   so:['全漏斗转化仍温和：D35 下载到付费 0.8%（IN/SEA）–3.4%（北美）','高价位带显著抬升付费用户 LTV：Y1 RLTV 从 $11.34（低）到 $51.58（高）；硬付费墙 $36.25 vs 免费增值 $24.79','在北美或西欧，若 D35 转化低于 1% 或 Y1 RLTV 约低于 $20，你低于地区中位数']},
+
+  {ty:'bars',t:'旅行（Travel）',te:'Category breakout',
+   q:'按价位划分的第 1 年每付费用户 RLTV 中位数',
+   d:{unit:'$',items:[{l:'高价位',v:33.82},{l:'低价位',v:13.81}]},
+   tk:'旅行应用比多数团队预期的更早、也更不均衡地变现。D35 下载到付费中位数 0.9%（IN/SEA）至 2.5%（北美）。',
+   bm:['北美在转化与变现深度上都领先：D35 转化 2.5%，D60 RPI $0.50，Y1 RLTV $18.22','西欧变现高价值付费用户：Y1 RLTV 中位数最高 $20.09，试用到付费 42.3%'],
+   so:['IN/SEA 在付费转化上落后：D35 转化 0.9%，试用到付费中位数 21.5%，约为北美 43.2% 的一半','高价位显著抬升付费用户 LTV：Y1 RLTV 从 $13.81（低）到 $33.82（高），最高达 $63.63','年套餐全球主导组合，多数地区超过 50%，北美达 74.7%']},
+
+  {ty:'bars',t:'工具（Utilities）',te:'Category breakout',
+   q:'按价位划分的第 1 年每付费用户 RLTV 中位数',
+   d:{unit:'$',items:[{l:'高价位',v:50.81},{l:'低价位',v:10.21}]},
+   tk:'工具应用处于订阅光谱的中段：转化温和、地区离散度可观、顶端有清晰的定价杠杆。D35 下载到付费中位数 0.7%（IN/SEA）至 2.7%（北美）。',
+   bm:['转化地区不均，但处处前置：北美 D35 转化中位数 2.7%，IN/SEA 0.7%，约 38%–64% 的转化在第 0 天','试用行为比试用转化变化更大：试用启动率 3.6%（IN/SEA）–8.7%（北美），试用到付费 14.8%–32.6%'],
+   so:['安装后营收扩张一致：每个地区 RPI 都从 D14 到 D60 增长（北美 $0.31→$0.46）','价位分层带来不成比例的 LTV：Y1 RLTV 从 $10.21（低）到 $50.81（高）；硬付费墙 $36.48 vs 免费增值 $21.51','留存在第 1 次续订后增强：周续订中位数 48.5%→78.6%→84.9%','套餐组合地区两极化：周套餐主导新兴市场，年套餐主导北美与西欧']},
+ ],
+ kt:{pts:[
+  '北美在几乎每个品类都设定转化与付费用户价值的天花板，IN/SEA 一贯落后——但这反映市场背景而非执行更弱。',
+  '价位带是品类内最强的杠杆：多数品类高价位的 Y1 RLTV 是低价位的 3–7 倍。',
+  '套餐组合因品类而异：游戏靠周套餐、生产力/购物靠月套餐、健康健身/旅行/教育/照片视频靠年套餐。',
+  '转化在所有品类都高度前置：大量付费转化发生在第 0 天，留存在第 1 次续订后才稳定。'],
+  sum:'原报告还提供了 FAQ 与基准索引、指标索引，把每一张图表映射到它回答的问题，方便快速定位数据。核心提醒：做基准对标时务必按地区、价位层级、试用长度切分——脱离这些维度对照单一中位数，很容易误诊自己的表现。'}
+}
+]; /*CHAPTERS_END*/
+
+/* ============ 渲染 ============ */
+const PAL=['#E8472C','#2E4763','#D9982F','#6E9B86','#B7AEA3'];
+function esc(s){return s||''}
+function fmt(v,u){
+  if(u==='$') return '$'+v;
+  if(u==='%') return v+'%';
+  if(u==='d') return v+' 天';
+  return v+(u||'');
+}
+function bars(d){
+  const items=d.items, max=d.max||Math.max(...items.map(i=>Math.abs(i.v)));
+  let h='<div class="viz">';
+  items.forEach(it=>{
+    const w=Math.max(2,Math.abs(it.v)/max*100);
+    const col=it.c||(it.v<0?'#9a9a9a':'var(--accent)');
+    const inside=w>34;
+    h+=`<div class="brow"><div class="blab">${esc(it.l)}</div>
+      <div class="btrack"><div class="bfill" style="width:0;background:${col}" data-w="${w}">
+      ${inside?`<span class="bval" style="color:#fff">${fmt(it.v,d.unit)}</span>`:''}</div>
+      ${!inside?`<span class="bval out" style="position:absolute;left:calc(${w}% + 8px);top:4px">${fmt(it.v,d.unit)}</span>`:''}
+      </div></div>`;
+  });
+  return h+'</div>';
+}
+function groups(d){
+  const max=d.max||Math.max(...d.items.flatMap(i=>i.v));
+  let h='<div class="viz"><div class="legend">';
+  d.series.forEach((s,i)=>h+=`<span><i style="background:${PAL[i]}"></i>${esc(s)}</span>`);
+  h+='</div>';
+  d.items.forEach(it=>{
+    h+=`<div class="grow"><div class="gl">${esc(it.l)}</div>`;
+    it.v.forEach((v,i)=>{
+      const w=Math.max(1.5,v/max*100);
+      h+=`<div class="gbar"><div class="gtrack"><div class="gfill" style="width:0;background:${PAL[i]}" data-w="${w}"></div></div><div class="gv">${fmt(v,d.unit)}</div></div>`;
+    });
+    h+='</div>';
+  });
+  return h+'</div>';
+}
+function stack(d){
+  let h='<div class="viz"><div class="legend">';
+  d.legend.forEach((s,i)=>h+=`<span><i style="background:${PAL[i]}"></i>${esc(s)}</span>`);
+  h+='</div>';
+  d.items.forEach(it=>{
+    const tot=it.v.reduce((a,b)=>a+b,0);
+    h+=`<div class="srow"><div class="sl">${esc(it.l)}</div><div class="sbar">`;
+    it.v.forEach((v,i)=>{
+      const w=v/tot*100;
+      h+=`<div class="sseg" style="width:0;background:${PAL[i]}" data-w="${w}">${w>9?v+(d.unit||''):''}</div>`;
+    });
+    h+='</div></div>';
+  });
+  return h+'</div>';
+}
+function box(d){
+  const all=d.items.flatMap(i=>[i.p10,i.p90]);
+  let lo=Math.min(...all,0), hi=Math.max(...all);
+  const span=hi-lo;
+  const X=v=>((v-lo)/span*100);
+  let h='<div class="viz">';
+  d.items.forEach(it=>{
+    h+=`<div class="boxrow"><div class="blab">${esc(it.l)}</div>
+      <div class="boxtrack"><div class="boxaxis"></div>
+      <div class="whisk" style="left:${X(it.p10)}%;width:${X(it.p90)-X(it.p10)}%"></div>
+      <div class="cap" style="left:${X(it.p10)}%"></div>
+      <div class="cap" style="left:${X(it.p90)}%"></div>
+      <div class="box" style="left:${X(it.p25)}%;width:${Math.max(2,X(it.p75)-X(it.p25))}%"></div>
+      <div class="med" style="left:${X(it.p50)}%" title="中位数 ${fmt(it.p50,d.unit)}"></div>
+      <span class="bval out" style="position:absolute;left:calc(${X(it.p50)}% + 6px);top:1px">${fmt(it.p50,d.unit)}</span>
+      </div></div>`;
+  });
+  h+=`<div class="note">箱线图：左右须 = P10 / P90，箱体 = P25–P75，红线 = 中位数 P50</div>`;
+  return h+'</div>';
+}
+function renderChart(s){
+  const fn={bars,groups,stack,box}[s.ty];
+  let h=`<div class="chart"><div class="ct">${esc(s.t)}</div>`;
+  if(s.te) h+=`<div class="cte">${esc(s.te)}</div>`;
+  if(s.q) h+=`<div class="cq">${esc(s.q)}</div>`;
+  if(s.d&&fn) h+=fn(s.d);
+  if(s.tk) h+=`<div class="take"><b>核心结论 ·</b> ${esc(s.tk)}</div>`;
+  if((s.bm&&s.bm.length)||(s.so&&s.so.length)){
+    h+='<div class="cols">';
+    if(s.bm&&s.bm.length){h+='<div><h4>值得记住的基准</h4><ul>'+s.bm.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul></div>';}
+    if(s.so&&s.so.length){h+='<div><h4>值得注意之处</h4><ul>'+s.so.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul></div>';}
+    h+='</div>';
+  }
+  return h+'</div>';
+}
+function renderVoice(v){
+  return `<div class="voice"><div class="vt">${esc(v.tag||'专家评论')}</div>
+    <div class="vq">${esc(v.q)}</div>
+    <div class="va">— <b>${esc(v.a)}</b>，${esc(v.r)}</div></div>`;
+}
+function renderChapter(c){
+  let h=`<section class="chapdiv" id="${c.id}"><div class="wrap">
+    <div class="cn">${c.num}</div><h2>${esc(c.t)}</h2><div class="en">${esc(c.te)}</div>`;
+  if(c.intro) h+=`<p>${esc(c.intro)}</p>`;
+  h+='</div></section>';
+  h+='<section class="block"><div class="wrap">';
+  c.sec.forEach(s=>{ h+= s.kind==='voice'?renderVoice(s):renderChart(s); });
+  if(c.kt){
+    h+=`<div class="ktp"><div class="kth">本章关键要点 · Key Takeaways</div><h3>${esc(c.t)}</h3><ul>`;
+    h+=c.kt.pts.map(p=>`<li>${esc(p)}</li>`).join('');
+    h+='</ul>';
+    if(c.kt.sum) h+=`<div class="ksum">${esc(c.kt.sum)}</div>`;
+    h+='</div>';
+  }
+  h+='</div></section>';
+  return h;
+}
+function build(){
+  document.getElementById('report').innerHTML=CHAPTERS.map(renderChapter).join('');
+  const io=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('in');
+      e.target.querySelectorAll('[data-w]').forEach(el=>{
+        setTimeout(()=>el.style.width=el.dataset.w+'%',60);
+      });
+      io.unobserve(e.target);
+    }
+  }),{threshold:.12});
+  document.querySelectorAll('.chart,.voice,.chapdiv .wrap').forEach(el=>{
+    el.classList.add('reveal');io.observe(el);
+  });
+}
+build();
+</script>
+</body>
+</html>
